@@ -1,0 +1,38 @@
+# API keys and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+# Generated CodeMap outputs
+/codemap/
+/diagrams/
+/diagrams_filtered/
+/runs/
+
+# CodeMap generated backups
+*.mmd.bak
+
+# Additional caches
+.ruff_cache/
+.mypy_cache/
+.coverage

@@ -85,19 +85,62 @@ class CodeAnalyzer:
         
         return result, api_results
     
-    def _analyze_file(self, file_info: FileInfo) -> Optional[ModuleInfo]:
-        """
-        Analyze a single Python file.
-        
-        Args:
-            file_info: FileInfo from ingestion
-            
-        Returns:
-            ModuleInfo or None if analysis fails
-        """
+    def _analyze_file(
+        self,
+        file_info: FileInfo
+    ) -> Optional[ModuleInfo]:
+
         try:
-            return self.ast_analyzer.analyze_file(file_info.path, file_info.content)
+            content = file_info.content or ""
+
+            module = self.ast_analyzer.analyze_file(
+                file_info.path,
+                content,
+            )
+
+            if module is None:
+                return None
+
+            relative_path = file_info.relative_path.as_posix()
+            lines = content.splitlines(keepends=True)
+
+            def enrich_function(func, class_name=None):
+
+                func.file_path = relative_path
+                func.class_name = class_name
+
+                qualified_name = (
+                    f"{class_name}.{func.name}"
+                    if class_name else func.name
+                )
+
+                func.function_id = (
+                    f"{relative_path}::"
+                    f"{qualified_name}@{func.line_number}"
+                )
+
+                func.source_code = "".join(
+                    lines[
+                        func.line_number - 1:
+                        func.end_line_number
+                    ]
+                )
+
+            # Top-level functions
+            for func in module.functions:
+                enrich_function(func)
+
+            # Class methods
+            for cls in module.classes:
+                for method in cls.methods:
+                    enrich_function(method, cls.name)
+
+            return module
+
         except Exception as e:
+            print(
+                f"Could not analyze {file_info.path}: {e}"
+            )
             return None
     
     def get_analysis_summary(self, result: AnalysisResult) -> dict:

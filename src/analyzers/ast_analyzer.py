@@ -184,7 +184,17 @@ class ASTAnalyzer:
         
         # Calculate cyclomatic complexity (basic)
         func_info.complexity = self._calculate_complexity(node)
-        
+        # Extract the complete function signature
+        prefix = "async def" if func_info.is_async else "def"
+
+        func_info.signature = (
+            f"{prefix} {node.name}({ast.unparse(node.args)})"
+        )
+
+        if node.returns is not None:
+            func_info.signature += (
+                f" -> {ast.unparse(node.returns)}"
+            )
         return func_info
     
     def _extract_parameters(self, args: ast.arguments) -> List[Parameter]:

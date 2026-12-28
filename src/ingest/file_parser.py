@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Optional, List, Set
 import mimetypes
-
+from fnmatch import fnmatchcase
 from .models import FileInfo, FileType
 
 """
@@ -156,7 +156,10 @@ class FileParser:
         for parent in path.parents:
             if parent.name in self.ignore_patterns:
                 return True
-        if any(path_str.endswith(pattern) for pattern in self.ignore_patterns if pattern.startswith('*')):
+        if any(
+            fnmatchcase(name, pattern)
+            for pattern in self.ignore_patterns
+        ):
             return True
         if name.startswith('.') and name not in {'.env.example', '.gitignore'}:
             return True

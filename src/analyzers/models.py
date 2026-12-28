@@ -50,6 +50,11 @@ class FunctionInfo:
     visibility: Visibility = Visibility.PUBLIC
     calls: List[str] = field(default_factory=list)  # Functions called within
     complexity: int = 1  # Cyclomatic complexity
+    function_id: str = ""
+    file_path: str = ""
+    class_name: Optional[str] = None
+    source_code: str = ""
+    signature: str = ""
     
     def __post_init__(self):
         """Determine visibility from name."""

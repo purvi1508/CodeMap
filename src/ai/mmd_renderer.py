@@ -1,14 +1,11 @@
 # src/ai/mmd_renderer.py
-
-import json
-import os
 import re
 import shutil
 import subprocess
 from pathlib import Path
-from langchain_openai import ChatOpenAI
+from .llm_client import create_llm
 from langchain_core.messages import HumanMessage, SystemMessage
-
+from .llm_runtime import invoke_llm
 
 class MmdRenderer:
     """
@@ -29,6 +26,7 @@ class MmdRenderer:
     """
 
     MAX_RETRIES = 3
+    MAX_TEXT_SIZE = 50_000
 
     _SYSTEM_FIX = """
 You are a Mermaid diagram expert.
@@ -55,91 +53,169 @@ Respond ONLY with the corrected Mermaid source. No explanation, no markdown.
     def __init__(
         self,
         output_format: str = "png",
-        width:         int  = 2400,
-        background:    str  = "white",
-        retries:       int  = MAX_RETRIES,
+        width: int = 2400,
+        background: str = "white",
+        retries: int = MAX_RETRIES,
     ):
         self.output_format = output_format
-        self.width         = width
-        self.background    = background
-        self.retries       = retries
+        self.width = width
+        self.background = background
+        self.retries = retries
 
-        raw_headers = os.getenv("LLM_DEFAULT_HEADERS", "{}")
-        self.llm = ChatOpenAI(
-            model=os.getenv("LLM_MODEL", "gpt-5.1"),
-            base_url=os.getenv("LLM_BASE_URL"),
-            api_key=os.getenv("OPENAI_API_KEY", "EMPTY"),
-            default_headers=json.loads(raw_headers),
-            temperature=0,
-        )
+        self.llm = create_llm()
 
-        self._check_mmdc()
+        self._size_flag = self._check_mmdc()
 
     # ── public ─────────────────────────────────────────────────────────
+    @staticmethod
+    def _is_syntax_error(error: str) -> bool:
+        error = error.lower()
 
-    def render_dir(self, diagrams_dir: str | Path) -> dict[str, list[Path]]:
-        """
-        Render all .mmd files in a directory.
+        non_repairable = (
+            "unknown option",
+            "maximum text size",
+            "edge limit",
+            "maxedges",
+            "timed out",
+            "timeout",
+            "puppeteer",
+            "failed to launch",
+            "permission denied",
+            "no such file",
+            "command not found",
+        )
 
-        Returns:
-            {
-              "success": [Path, ...],   # files that rendered cleanly
-              "healed":  [Path, ...],   # files fixed by LLM then rendered
-              "failed":  [Path, ...],   # files that failed all retries
-            }
-        """
+        if any(marker in error for marker in non_repairable):
+            return False
+
+        syntax_errors = (
+            "parse error",
+            "syntax error",
+            "lexical error",
+            "unknown diagram type",
+            "no diagram type detected",
+        )
+
+        return any(marker in error for marker in syntax_errors)
+
+    def render_dir(
+        self,
+        diagrams_dir: str | Path
+    ) -> dict[str, list[Path]]:
+
         d = Path(diagrams_dir)
+
+        results: dict[str, list[Path]] = {
+            "success": [],
+            "healed": [],
+            "failed": [],
+            "skipped": [],
+        }
+
         if not d.exists():
             print(f"  [MmdRenderer] Directory not found: {d}")
-            return {"success": [], "healed": [], "failed": []}
-
-        results: dict[str, list[Path]] = {"success": [], "healed": [], "failed": []}
+            return results
 
         for mmd_file in sorted(d.glob("*.mmd")):
             status, out = self.render_file(mmd_file)
             results[status].append(out or mmd_file)
 
         total = sum(len(v) for v in results.values())
+
         print(
             f"\n  [MmdRenderer] {d.name}/ — "
             f"{len(results['success'])} clean, "
             f"{len(results['healed'])} healed, "
-            f"{len(results['failed'])} failed  "
+            f"{len(results['failed'])} failed, "
+            f"{len(results['skipped'])} skipped "
             f"(total {total})"
         )
+
         return results
 
-    def render_file(self, mmd_file: str | Path) -> tuple[str, Path | None]:
-        """
-        Render one .mmd file with up to self.retries LLM-assisted fix attempts.
+    def render_file(
+        self,
+        mmd_file: str | Path
+    ) -> tuple[str, Path | None]:
 
-        Returns:
-            ("success", output_path)  — rendered cleanly on first try
-            ("healed",  output_path)  — rendered after LLM fix(es)
-            ("failed",  None)         — all retries exhausted
-        """
         mmd_file = Path(mmd_file)
-        out_file = mmd_file.with_suffix(f".{self.output_format}")
-        healed   = False
+
+        out_file = mmd_file.with_suffix(
+            f".{self.output_format}"
+        )
+
+        healed = False
 
         print(f"\n  [MmdRenderer] ── {mmd_file.name}")
 
         for attempt in range(1, self.retries + 1):
+
+            # Check diagram size before calling Mermaid CLI
+            source = mmd_file.read_text(encoding="utf-8")
+
+            source_length = (
+                len(source.encode("utf-16-le")) // 2
+            )
+
+            if source_length > self.MAX_TEXT_SIZE:
+                print(
+                    f"    Skipped: diagram too large "
+                    f"({source_length:,} UTF-16 units)."
+                )
+                print("    Use paginated diagrams if available.")
+
+                return "skipped", None
+
+            # Attempt rendering
             error = self._run_mmdc(mmd_file, out_file)
 
             if error is None:
-                tag = "✓ clean" if not healed else "✓ healed"
-                print(f"    attempt {attempt}: {tag} → {out_file.name}")
-                return ("healed" if healed else "success"), out_file
+                tag = "✓ healed" if healed else "✓ clean"
 
-            print(f"    attempt {attempt} failed: {error[:120].strip()}")
+                print(
+                    f"    attempt {attempt}: "
+                    f"{tag} → {out_file.name}"
+                )
 
+                return (
+                    "healed" if healed else "success",
+                    out_file,
+                )
+
+            print(
+                f"    attempt {attempt} failed: "
+                f"{error[:120].strip()}"
+            )
+
+            # Do not use LLM for infrastructure errors
+            if not self._is_syntax_error(error):
+                print(
+                    "    Non-syntax error detected. "
+                    "Skipping LLM repair."
+                )
+
+                return "failed", None
+
+            # Repair only actual syntax errors
             if attempt < self.retries:
-                print(f"    → asking LLM to fix (attempt {attempt}/{self.retries - 1})...")
-                self._llm_fix(mmd_file, error, attempt)
+                print(
+                    f"    → asking LLM to fix "
+                    f"(attempt {attempt}/{self.retries - 1})..."
+                )
+
+                repair_success = self._llm_fix(
+                    mmd_file,
+                    error,
+                    attempt,
+                )
+
+                if not repair_success:
+                    return "failed", None
+
                 healed = True
+
             else:
-                print(f"    ✗ all {self.retries} attempts failed — {mmd_file.name} unchanged")
+                print("    All rendering attempts failed.")
 
         return "failed", None
 
@@ -153,7 +229,7 @@ Respond ONLY with the corrected Mermaid source. No explanation, no markdown.
             "mmdc",
             "-i", str(mmd_file),
             "-o", str(out_file),
-            "--width",           str(self.width),
+            self._size_flag, str(self.width),
             "--backgroundColor", self.background,
         ]
         try:
@@ -199,21 +275,34 @@ Respond ONLY with the corrected Mermaid source. No explanation, no markdown.
         )
 
         try:
-            response = self.llm.invoke([
-                SystemMessage(content=self._SYSTEM_FIX),
-                HumanMessage(content=user_prompt),
-            ])
+            response = invoke_llm(
+                self.llm,
+                [
+                    SystemMessage(content=self._SYSTEM_FIX),
+                    HumanMessage(content=user_prompt),
+                ],
+            )
 
             fixed = self._clean_llm_response(response.content)
 
             if fixed and fixed != original_source:
-                mmd_file.write_text(fixed, encoding="utf-8")
-                print(f"    LLM rewrote {mmd_file.name} ({len(original_source)}→{len(fixed)} chars)")
+
+                mmd_file.write_text(
+                    fixed,
+                    encoding="utf-8",
+                )
+
+                print(f"    LLM rewrote {mmd_file.name}")
+
+                return True
+
             else:
-                print(f"    LLM returned identical source — skipping overwrite")
+                print("    LLM returned no usable changes.")
+                return False
 
         except Exception as e:
             print(f"    LLM fix failed: {e}")
+            return False
 
     @staticmethod
     def _clean_llm_response(content: str) -> str:
@@ -227,9 +316,29 @@ Respond ONLY with the corrected Mermaid source. No explanation, no markdown.
     # ── sanity check ───────────────────────────────────────────────────
 
     @staticmethod
-    def _check_mmdc():
+    def _check_mmdc() -> str:
         if not shutil.which("mmdc"):
             raise EnvironmentError(
                 "mmdc not found.\n"
-                "Install with:  npm install -g @mermaid-js/mermaid-cli"
+                "Install with: npm install -g @mermaid-js/mermaid-cli"
             )
+
+        result = subprocess.run(
+            ["mmdc", "--help"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=15,
+        )
+
+        help_text = result.stdout + result.stderr
+
+        if "--size" in help_text:
+            return "--size"
+
+        if "--width" in help_text:
+            return "--width"
+
+        raise EnvironmentError(
+            "Unsupported Mermaid CLI: no size or width option found."
+        )
