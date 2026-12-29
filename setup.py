@@ -60,6 +60,10 @@ def parse_args(argv=None):
                         help="Optional curated local PNG icons for Graphviz architecture")
     parser.add_argument("--dpi", type=int, choices=range(72, 301), default=144,
                         metavar="72-300", help="Architecture PNG DPI")
+    parser.add_argument("--max-refinement-calls", type=int, choices=(0, 1), default=1,
+                        help="LangGraph: at most one extra semantic label request after fallback; 0 disables")
+    parser.add_argument("--max-render-retries", type=int, choices=(0, 1), default=1,
+                        help="LangGraph: at most one Graphviz-only rerender after artifact validation fails")
     parser.add_argument("--strict", action="store_true",
                         help="Exit nonzero on quality or pipeline warnings")
     return parser.parse_args(argv)
@@ -78,6 +82,7 @@ def main(argv=None):
         skip_structural_render=args.skip_structural_render, legacy_icons=args.legacy_icons,
         legacy_icons_path=HERE / "icon_link.json", icons_dir=args.icons_dir,
         dpi=args.dpi, strict=args.strict,
+        max_refinement_calls=args.max_refinement_calls, max_render_retries=args.max_render_retries,
     )
     if args.engine == "langgraph":
         try:

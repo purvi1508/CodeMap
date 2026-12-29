@@ -1,4 +1,4 @@
-"""LangGraph v1 execution engine for CodeMap's 14 validated stages.
+"""LangGraph v2 conditional execution engine for CodeMap's 14 validated stages.
 
 The graph state contains only progress and quality metadata; source code,
 AST objects, provider clients and API credentials are not graph channels.
@@ -14,6 +14,10 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from .architecture_pipeline import PipelineState, STAGES, execute_stage, save_json
+from .pipeline_recovery import (
+    needs_dataflow_refinement, needs_render_recovery, refine_dataflow,
+    recover_render, execute_recovery_node,
+)
 
 
 class ArchitectureGraphState(TypedDict):
@@ -22,6 +26,11 @@ class ArchitectureGraphState(TypedDict):
     quality_status: str | None
     warning_count: int
     partial_count: int
+    needs_dataflow_refinement: bool
+    needs_render_recovery: bool
+    semantic_refinement_attempts: int
+    render_recovery_attempts: int
+    recovery_events: list[dict]
 
 
 class ArchitectureGraphContext(TypedDict):
@@ -36,6 +45,11 @@ def progress(state: PipelineState) -> ArchitectureGraphState:
         "quality_status": state.quality.get("status") if state.quality else None,
         "warning_count": len(state.warnings),
         "partial_count": len(state.partial_reasons),
+        "needs_dataflow_refinement": needs_dataflow_refinement(state),
+        "needs_render_recovery": needs_render_recovery(state),
+        "semantic_refinement_attempts": state.semantic_refinement_attempts,
+        "render_recovery_attempts": state.render_recovery_attempts,
+        "recovery_events": list(state.recovery_events),
     }
 
 
@@ -54,14 +68,33 @@ def make_stage_node(number, key, title, function, *, total):
     return node
 
 
-def build_graph(stages=None):
-    """Compile a sequential StateGraph with one real node per stage.
+def make_recovery_node(key, title, function):
+    def node(graph_state: ArchitectureGraphState,
+             runtime: Runtime[ArchitectureGraphContext]) -> ArchitectureGraphState:
+        pipeline = runtime.context["pipeline"]
+        if graph_state["completed_stages"] != pipeline.completed_stages:
+            raise RuntimeError(f"Graph progress diverged before {key}")
+        execute_recovery_node(pipeline, key, title, function)
+        return progress(pipeline)
+    return node
 
-    Sequential scheduling is intentional: provider budget configuration,
-    usage accounting and some output writes are process-wide. No automatic
-    node retries or parallel fan-out are enabled in this migration.
+
+def route_dataflow(state: ArchitectureGraphState) -> str:
+    return "refine_dataflow" if state["needs_dataflow_refinement"] else "deployment"
+
+
+def route_validation(state: ArchitectureGraphState) -> str:
+    return "recover_render" if state["needs_render_recovery"] else END
+
+
+def build_graph(stages=None):
+    """Compile exactly-once core stages plus bounded conditional recovery.
+
+    Production has two optional branches, not automatic LangGraph retries.
+    Custom testing stages retain their original linear execution semantics.
     """
-    stages = tuple(STAGES if stages is None else stages)
+    production = stages is None
+    stages = tuple(STAGES if production else stages)
     keys = [stage[0] for stage in stages]
     if not keys or len(set(keys)) != len(keys) or any(key in {START, END} for key in keys):
         raise ValueError("Expected at least one uniquely named pipeline stage")
@@ -70,8 +103,22 @@ def build_graph(stages=None):
         builder.add_node(key, make_stage_node(number, key, title, function, total=len(stages)))
     builder.add_edge(START, keys[0])
     for source, target in zip(keys, keys[1:]):
+        if production and source == "dataflow":
+            continue
         builder.add_edge(source, target)
-    builder.add_edge(keys[-1], END)
+    if production:
+        builder.add_node("refine_dataflow", make_recovery_node(
+            "refine_dataflow", "Improve fallback data-flow labels", refine_dataflow))
+        builder.add_node("recover_render", make_recovery_node(
+            "recover_render", "Regenerate and revalidate render artifacts", recover_render))
+        builder.add_conditional_edges("dataflow", route_dataflow, {
+            "refine_dataflow": "refine_dataflow", "deployment": "deployment"})
+        builder.add_edge("refine_dataflow", "deployment")
+        builder.add_conditional_edges("validate", route_validation, {
+            "recover_render": "recover_render", END: END})
+        builder.add_edge("recover_render", END)
+    else:
+        builder.add_edge(keys[-1], END)
     return builder.compile()
 
 
@@ -81,10 +128,11 @@ def execute_langgraph(state: PipelineState, *, stages=None) -> ArchitectureGraph
     Failure is propagated to the common pipeline runner, which writes usage
     and failure diagnostics even for an interrupted graph.
     """
-    stages = tuple(STAGES if stages is None else stages)
+    production = stages is None
+    stages = tuple(STAGES if production else stages)
     if state.completed_stages or state.current_stage is not None:
         raise ValueError("LangGraph engine currently requires a fresh run; durable resume is not implemented")
-    graph = build_graph(stages)
+    graph = build_graph(None if production else stages)
     # Export Mermaid text directly: no remote rendering service or LLM call.
     graph_path = state.config.codemap / "pipeline_graph.mmd"
     graph_path.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +155,7 @@ def execute_langgraph(state: PipelineState, *, stages=None) -> ArchitectureGraph
         # This report can diagnose a failed/interrupted graph. It is NOT a
         # checkpoint, and cannot resume the in-memory ingestion object.
         save_json(state.config.codemap / "graph_execution.json", {
-            "schema_version": "1.0", "engine": "langgraph", "completed": completed,
+            "schema_version": "1.1", "engine": "langgraph", "completed": completed,
             "state": progress(state), "stopped_at_stage": state.current_stage,
             "stage_trace": state.stage_trace, "durable_resume_supported": False,
         })

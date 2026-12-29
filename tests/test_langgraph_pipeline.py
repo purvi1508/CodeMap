@@ -49,8 +49,10 @@ class GraphEngineTests(unittest.TestCase):
     def test_compiled_graph_contains_every_stage(self):
         g = build_graph().get_graph()
         keys = [stage[0] for stage in STAGES]
-        self.assertSetEqual(set(g.nodes), set(keys) | {"__start__", "__end__"})
+        self.assertSetEqual(set(g.nodes), set(keys) | {"__start__", "__end__", "refine_dataflow", "recover_render"})
         expected = set(zip(["__start__"] + keys, keys + ["__end__"]))
+        expected |= {("dataflow", "refine_dataflow"), ("refine_dataflow", "deployment"),
+                     ("validate", "recover_render"), ("recover_render", "__end__")}
         self.assertSetEqual({(e.source, e.target) for e in g.edges}, expected)
 
     def test_graph_runs_nodes_once_in_order_and_exports_metadata(self):

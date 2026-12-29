@@ -69,6 +69,12 @@ class PipelineConfig:
     icons_dir: Path | None = None
     dpi: int = 144
     strict: bool = False
+    max_refinement_calls: int = 1
+    max_render_retries: int = 1
+
+    def __post_init__(self):
+        if self.max_refinement_calls not in (0, 1) or self.max_render_retries not in (0, 1):
+            raise ValueError("Recovery budgets must be 0 or 1")
 
     @property
     def codemap(self):
@@ -111,6 +117,9 @@ class PipelineState:
     stage_trace: list[dict] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     partial_reasons: list[str] = field(default_factory=list)
+    semantic_refinement_attempts: int = 0
+    render_recovery_attempts: int = 0
+    recovery_events: list[dict] = field(default_factory=list)
 
     def warn(self, message, *, partial=False):
         print("  Warning:", message)
@@ -357,7 +366,13 @@ def render_legacy_structural(state):
     cfg = state.config
     rows = []
     renderer = None
-    eligible = [p for p in state.structural_paths if p not in state.structural_skip and p.is_file()]
+    empty_class_paths = {
+        p for p in state.structural_paths
+        if p.name.startswith("class_") and state.analysis is not None
+        and not state.analysis.all_classes
+    }
+    eligible = [p for p in state.structural_paths if p not in state.structural_skip
+                and p not in empty_class_paths and p.is_file()]
     # Offline must not instantiate the legacy LLM-assisted renderer.
     requested = not cfg.offline and not cfg.skip_structural_render
     if requested and eligible:
@@ -369,12 +384,15 @@ def render_legacy_structural(state):
     for p in state.structural_paths:
         output = None
         reason = None
-        if p in state.structural_skip:
-            status = "skipped"
-            reason = "paginated" if p in state.paginated_graphs else "render_budget"
-        elif not p.is_file():
+        if not p.is_file():
             status = "failed"
             reason = "missing_source"
+        elif p in empty_class_paths:
+            status = "skipped"
+            reason = "no_classes"
+        elif p in state.structural_skip:
+            status = "skipped"
+            reason = "paginated" if p in state.paginated_graphs else "render_budget"
         elif not requested:
             status = "skipped"
             reason = "offline" if cfg.offline else "user_disabled"
@@ -392,12 +410,12 @@ def render_legacy_structural(state):
             except Exception as exc:
                 status = "failed"
                 reason = type(exc).__name__
-        if status == "failed" or (requested and status == "skipped" and reason != "paginated"):
+        if status == "failed" or (requested and status == "skipped" and reason not in {"paginated", "no_classes"}):
             state.warn(f"Structural rendering incomplete: {p.name} ({reason or status}).", partial=True)
         rows.append({"source": p.relative_to(cfg.diagrams).as_posix(), "status": status,
                      "output": Path(output).name if output and status in {"success", "healed"} else None,
                      "reason": reason})
-        print(f"  {p.name}: {status}")
+        print(f"  {p.name}: {status}" + (f" ({reason})" if reason else ""))
     state.structural_manifest["render_results"] = rows
     save_json(cfg.diagrams / "structural_manifest.json", state.structural_manifest)
 
@@ -528,6 +546,9 @@ def run_pipeline(config, *, engine="sequential"):
             "offline": config.offline, "elapsed_seconds": elapsed,
             "completed_stages": state.completed_stages, "stopped_at_stage": state.current_stage,
             "stage_trace": state.stage_trace,
+            "recovery_events": state.recovery_events,
+            "semantic_refinement_attempts": state.semantic_refinement_attempts,
+            "render_recovery_attempts": state.render_recovery_attempts,
             "quality_status": state.quality["status"] if state.quality else None,
             "summary_coverage": state.summary_coverage,
             "planned_summary_calls": state.planned_summary_calls,
@@ -544,6 +565,8 @@ def run_pipeline(config, *, engine="sequential"):
         print(f"  Status:                {pipeline_status}")
         print(f"  Engine:                {engine}")
         print(f"  Completed stages:      {len(state.completed_stages)}/{len(STAGES)}")
+        print(f"  Semantic refinements:  {state.semantic_refinement_attempts}")
+        print(f"  Render recovery runs:  {state.render_recovery_attempts}")
         print(f"  Architecture PNGs:     {run_report['rendered_architecture_pngs']}/{run_report['view_count']}")
         print(f"  Quality gate:          {run_report['quality_status'] or 'not reached'}")
         print(f"  Total time:            {elapsed:.2f}s")
