@@ -15,6 +15,9 @@ from src.analyzers.language_models import (
     SymbolFact, detect_language, normalize_path,
 )
 from src.analyzers.language_registry import LanguageRegistry, build_project_model, default_registry
+from src.analyzers.javascript_adapter import parser_dependencies_available
+from src.analyzers.java_adapter import java_dependencies_available
+from src.analyzers.go_adapter import go_dependencies_available
 from src.analyzers.python_adapter import PythonAdapter, prepare_python_analysis
 from src.architecture_pipeline import PipelineConfig, STAGES, ensure_fresh_outputs, run_pipeline
 
@@ -53,13 +56,19 @@ class LanguageAnalysisTests(unittest.TestCase):
         for name, language in cases.items():
             self.assertEqual(detect_language(name), language)
 
-    def test_default_registry_supports_python_only(self):
+    def test_default_registry_optional_languages(self):
         registry = default_registry()
-        self.assertEqual(registry.supported_languages, ("python",))
+        expected = ("python",) + tuple(language for language in ("javascript", "typescript")
+                                       if parser_dependencies_available(language))
+        expected += ("java",) if java_dependencies_available() else ()
+        expected += ("go",) if go_dependencies_available() else ()
+        self.assertEqual(registry.supported_languages, expected)
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             registry.register(PythonAdapter())
 
     def test_mixed_inventory_and_unparsed_statuses(self):
+        registry = LanguageRegistry()
+        registry.register(PythonAdapter())
         model = build_project_model(ingestion(
             ("app.py", "def run():\n    return 1\n"),
             ("broken.py", "def broken(\n"),
@@ -71,7 +80,7 @@ class LanguageAnalysisTests(unittest.TestCase):
             ("main.go", "package main"),
             ("notes.md", "notes"),
             ("main.rs", "fn main() {}"),
-        ))
+        ), registry)
         statuses = {f.path: f.status for f in model.files}
         self.assertEqual(statuses["app.py"], "parsed")
         self.assertEqual(statuses["broken.py"], "parse_error")
@@ -186,7 +195,8 @@ class LanguagePipelineTests(unittest.TestCase):
                 self.assertEqual(run_pipeline(config), 0)
             model = json.loads((config.codemap / "code_model.json").read_text())
             report = json.loads((config.codemap / "pipeline_report.json").read_text())
-            self.assertEqual(model["coverage"]["languages"]["typescript"]["parsed_files"], 0)
+            self.assertEqual(model["coverage"]["languages"]["typescript"]["parsed_files"],
+                             int(parser_dependencies_available("typescript")))
             self.assertEqual(report["language_coverage"], model["coverage"])
             self.assertEqual(report["architecture_language_scope"], ["python"])
             self.assertEqual(report["pipeline_status"], "success_with_warnings")
@@ -211,7 +221,10 @@ class LanguagePipelineTests(unittest.TestCase):
             model = json.loads((config.codemap / "code_model.json").read_text())
             self.assertEqual(report["completed_stages"], ["ingest"])
             self.assertEqual(report["stopped_at_stage"], "analyze")
-            self.assertEqual(model["coverage"]["unsupported_code_files"], 1)
+            self.assertEqual(model["coverage"]["unsupported_code_files"],
+                             int(not parser_dependencies_available("javascript")))
+            self.assertEqual(model["coverage"]["parsed_code_files"],
+                             int(parser_dependencies_available("javascript")))
             self.assertFalse((config.codemap / "function_llm_summaries.json").exists())
 
 

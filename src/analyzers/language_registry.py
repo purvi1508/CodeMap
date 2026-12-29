@@ -1,7 +1,7 @@
 """Plugin registry and project-level orchestration for static language adapters.
 
-Step 18 registers Python only; JS/TS/Java/Go are detected and explicitly
-reported as unsupported until actual parsers are registered.
+Python remains built in. JavaScript, TypeScript, Java and Go are
+registered when their optional Tree-sitter dependencies are available.
 """
 from __future__ import annotations
 
@@ -58,6 +58,18 @@ def default_registry():
     from .python_adapter import PythonAdapter
     registry = LanguageRegistry()
     registry.register(PythonAdapter())
+    from .javascript_adapter import (
+        JavaScriptAdapter, TypeScriptAdapter, parser_dependencies_available,
+    )
+    for adapter_type in (JavaScriptAdapter, TypeScriptAdapter):
+        if parser_dependencies_available(adapter_type.language):
+            registry.register(adapter_type())
+    from .java_adapter import JavaAdapter, java_dependencies_available
+    if java_dependencies_available():
+        registry.register(JavaAdapter())
+    from .go_adapter import GoAdapter, go_dependencies_available
+    if go_dependencies_available():
+        registry.register(GoAdapter())
     return registry
 
 
@@ -68,6 +80,7 @@ def build_project_model(ingestion, registry: LanguageRegistry | None = None) -> 
     registry = default_registry() if registry is None else registry
     groups: dict[str, list[SourceUnit]] = {language: [] for language in LANGUAGES}
     seen = set()
+    go_module_files = {}
     other = 0
     for file in ingestion.files:
         path = normalize_path(Path(file.relative_path).as_posix())
@@ -77,6 +90,8 @@ def build_project_model(ingestion, registry: LanguageRegistry | None = None) -> 
         language = detect_language(path)
         if language is None:
             other += 1
+            if Path(path).name == "go.mod":
+                go_module_files[path] = file.content
             continue
         groups[language].append(SourceUnit(path, language, file.content))
 
@@ -92,7 +107,12 @@ def build_project_model(ingestion, registry: LanguageRegistry | None = None) -> 
                                         diagnostic="No static analyzer adapter registered"))
             continue
 
-        fragment = adapter.analyze(tuple(units))
+        # Go package paths require module manifests. Optional context is
+        # limited to already-ingested go.mod files; other adapters retain the
+        # original analyze(units) protocol, including custom Go adapters.
+        contextual = getattr(adapter, "analyze_with_module_files", None) if language == "go" else None
+        fragment = (contextual(tuple(units), go_module_files) if callable(contextual)
+                    else adapter.analyze(tuple(units)))
         if not isinstance(fragment, LanguageFragment):
             raise TypeError(f"Adapter {adapter.name} did not return LanguageFragment")
         outcomes = {row.path: row for row in fragment.outcomes}
@@ -137,7 +157,23 @@ def build_project_model(ingestion, registry: LanguageRegistry | None = None) -> 
             "Parsed files do not imply all syntax or runtime relationships were understood.",
             "Python scope: top-level functions/classes, direct class methods, module-level import bindings and lexical calls.",
             "Resolution is a static candidate; dynamic dispatch, shadowing and runtime behavior are not proven.",
-            "Nested definitions, lambdas and cross-language relationships are not modeled by the current adapter.",
+            "Python nested definitions and lambdas are not modeled.",
+            "JavaScript/TypeScript scope: top-level named functions, named function expressions/arrows, classes and direct methods, type declarations, lexical imports and calls.",
+            "JavaScript/TypeScript nested anonymous callbacks, nested definitions, computed property names and unmodeled class bodies are excluded from callable attribution.",
+            "JavaScript/TypeScript import targets are unambiguous same-language relative path candidates only; package resolution, tsconfig aliases, type checking and imported-call resolution are not implemented.",
+            "Literal require/import calls are dependency candidates, not proof that a runtime module loader was invoked.",
+            "Java scope: declared packages, file modules, named top-level and member types, fields, records, methods, explicit constructors, initializer blocks, lexical imports and calls.",
+            "Java type bases are declared names with generic arguments erased, not resolved inheritance edges. JPMS module directives and build-tool dependency resolution are not modeled.",
+            "Java explicit imports resolve only unique declared type names; static import targets refer to declaring-type candidates, not proven members. Package wildcard and external dependencies remain unresolved.",
+            "Java call targets are limited to unambiguous arity-compatible declarations on the same owner for unqualified/this calls and explicit this constructor calls. Inherited methods, receiver types, accessibility, overload type checking and runtime dispatch are not resolved.",
+            "Java local/anonymous class bodies, lambdas, field/enum initializers, implicit generated methods, annotation values and method references are not modeled as callable execution.",
+            "Go scope: declared packages, top-level functions/types/variables/constants, receiver methods, structs/interfaces and member declarations, lexical calls/imports.",
+            "Go receiver-qualified method names describe declared receiver types; owner_id is reserved for lexical containment. Embedding/simple named interface type elements are not proof of interface implementation.",
+            "Go module names use package import paths derived from the nearest ingested simple go.mod module directive, or the declared package name when unavailable. Import file targets require a unique parsed non-test file; multi-file package imports are retained without a guessed file target.",
+            "Go imported function, same-package function and receiver-method targets are limited static candidates from unambiguous declarations and conservative shadowing checks. Unknown implicit import aliases or dot imports block direct-call resolution.",
+            "Go build tags, GOOS/GOARCH, vendor selection, go.work, require/replace directives, compiler type checking, indirect calls, promoted methods and runtime dispatch are not modeled. No tools or dependency downloads run on analyzed Go code.",
+            "Go function literals and package-level initializer bodies are not expanded. Some generic calls and type conversions are syntactically ambiguous; ambiguous expressions remain unresolved. go/defer markers describe call syntax, not execution ordering.",
+            "Cross-language relationships are not resolved.",
             "Architecture rendering still uses the existing Python-specific stages.",
         ),
     )
