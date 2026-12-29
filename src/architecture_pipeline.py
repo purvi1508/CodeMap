@@ -343,8 +343,18 @@ def stage_summaries(state):
                     and SUMMARY_FIELDS <= summaries[f.function_id].keys() for f in functions)
         state.summaries_path = path
     except Exception as exc:
+        import traceback
+
         valid = 0
-        state.warn(f"Function summary stage unavailable ({type(exc).__name__}); continuing with indexed source evidence.", partial=True)
+
+        traceback.print_exc()
+
+        state.warn(
+            f"Function summary stage unavailable "
+            f"({type(exc).__name__}: {exc}); "
+            f"continuing with indexed source evidence.",
+            partial=True,
+        )
     state.summary_coverage = {"mode": "llm", "expected": len(functions), "valid": valid,
                               "missing": len(functions)-valid}
     print(f"  Valid summaries: {valid}/{len(functions)}")
