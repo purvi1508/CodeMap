@@ -41,6 +41,10 @@ def parse_args(argv=None):
                         help="Fresh output directory (default: repository's CodeMap root)")
     parser.add_argument("--engine", choices=("sequential", "langgraph"), default="sequential",
                         help="Pipeline execution engine (default: sequential)")
+    parser.add_argument("--architecture-mode", choices=("auto", "python", "unified"), default=None,
+                        help="Auto selects Python deep analysis for Python-only sources and unified static analysis otherwise (default: auto)")
+    parser.add_argument("--render-pages-per-kind", type=int, choices=range(1, 101), default=3,
+                        metavar="1-100", help="Unified route: render up to this many pages per graph/view kind; all pages saved (default 3)")
     checkpoint_options = parser.add_mutually_exclusive_group()
     checkpoint_options.add_argument("--checkpoint", action="store_true",
         help="Opt in to local, durable per-node checkpoints (LangGraph; explicit output directory)")
@@ -79,6 +83,17 @@ def main(argv=None):
     if (args.checkpoint or args.resume) and (args.engine != "langgraph" or args.output_dir is None):
         print("  --checkpoint and --resume require --engine langgraph and an explicit --output-dir.")
         return 1
+    if args.checkpoint or args.resume:
+        if args.architecture_mode not in (None, "python"):
+            print("  Durable checkpoints currently require --architecture-mode python.")
+            return 1
+        print("  Durable checkpoint mode: Python deep-analysis route.")
+        mode = "python"
+    else:
+        mode = args.architecture_mode or "auto"
+    if mode == "unified" and (args.focus or args.legacy_icons):
+        print("  --focus and --legacy-icons require the Python route.")
+        return 1
     # Preserve existing shell-provided environment variables and .env provider support.
     load_dotenv(HERE / ".env")
     config = PipelineConfig(
@@ -91,6 +106,7 @@ def main(argv=None):
         legacy_icons_path=HERE / "icon_link.json", icons_dir=args.icons_dir,
         dpi=args.dpi, strict=args.strict,
         max_refinement_calls=args.max_refinement_calls, max_render_retries=args.max_render_retries,
+        architecture_mode=mode, render_pages_per_kind=args.render_pages_per_kind,
     )
     if args.engine == "langgraph":
         try:

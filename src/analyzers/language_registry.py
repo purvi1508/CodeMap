@@ -174,7 +174,7 @@ def build_project_model(ingestion, registry: LanguageRegistry | None = None) -> 
             "Go build tags, GOOS/GOARCH, vendor selection, go.work, require/replace directives, compiler type checking, indirect calls, promoted methods and runtime dispatch are not modeled. No tools or dependency downloads run on analyzed Go code.",
             "Go function literals and package-level initializer bodies are not expanded. Some generic calls and type conversions are syntactically ambiguous; ambiguous expressions remain unresolved. go/defer markers describe call syntax, not execution ordering.",
             "Cross-language relationships are not resolved.",
-            "Architecture rendering still uses the existing Python-specific stages.",
+            "Deep workflow, data lineage and deployment stages remain Python-specific; unified diagrams use these static facts.",
         ),
     )
     model.validate()

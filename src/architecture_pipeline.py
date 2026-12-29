@@ -71,8 +71,14 @@ class PipelineConfig:
     strict: bool = False
     max_refinement_calls: int = 1
     max_render_retries: int = 1
+    architecture_mode: str = "python"
+    render_pages_per_kind: int = 3
 
     def __post_init__(self):
+        if self.architecture_mode not in {"auto", "python", "unified"}:
+            raise ValueError("Unknown architecture mode")
+        if not 1 <= self.render_pages_per_kind <= 100:
+            raise ValueError("Render pages per kind must be 1–100")
         if self.max_refinement_calls not in (0, 1) or self.max_render_retries not in (0, 1):
             raise ValueError("Recovery budgets must be 0 or 1")
 
@@ -94,6 +100,10 @@ class PipelineState:
     config: PipelineConfig
     ingestion: Any = None
     analysis: Any = None
+    project_model: Any = None
+    unified_graph: dict | None = None
+    intelligence: dict | None = None
+    unified_manifest: dict | None = None
     language_coverage: dict = field(default_factory=dict)
     code_model_fingerprint: str | None = None
     summaries_path: Path | None = None
@@ -146,21 +156,61 @@ def ensure_fresh_outputs(config, *, explicit_output):
     config.diagrams.mkdir(parents=True, exist_ok=True)
 
 
-def stage_ingest(state):
+def ingest_source(cfg):
+    """Shared by fresh and resumed runs; filter test names across all languages."""
     from .ingest import CodeIngestor
-    cfg = state.config
-    state.ingestion = CodeIngestor(ignore_patterns=set() if cfg.include_tests else TEST_IGNORE_PATTERNS).ingest(cfg.source)
+    from .ingest.models import FileType
+    from .analyzers.language_scan import is_test_file
+    from collections import Counter
+
+    ingestion = CodeIngestor(ignore_patterns=set() if cfg.include_tests else TEST_IGNORE_PATTERNS).ingest(cfg.source)
+    if not cfg.include_tests:
+        files = [f for f in ingestion.files if not is_test_file(f.relative_path)]
+        removed = len(ingestion.files) - len(files)
+        ingestion.files[:] = files
+        meta = ingestion.metadata
+        meta.total_files = len(files)
+        meta.total_lines = sum(f.lines_of_code for f in files)
+        meta.languages = dict(Counter(f.file_type.name for f in files if f.file_type != FileType.UNKNOWN))
+        meta.primary_language = max(meta.languages, key=meta.languages.get) if meta.languages else None
+        if removed:
+            print(f"  Excluded {removed} additional test file(s).")
+    return ingestion
+
+
+def selected_mode(state):
+    """Auto routes on the same filtered snapshot, before any LLM invocation."""
+    mode = state.config.architecture_mode
+    if mode != "auto":
+        return mode
+    if state.ingestion is None:
+        return None
+    from .analyzers.language_models import detect_language
+    languages = {detect_language(str(f.relative_path)) for f in state.ingestion.files} - {None}
+    return "python" if languages == {"python"} else "unified"
+
+
+def stages_for(state):
+    if selected_mode(state) == "unified":
+        from .multilanguage_pipeline import UNIFIED_STAGES
+        return UNIFIED_STAGES
+    return STAGES
+
+
+def stage_ingest(state):
+    state.ingestion = ingest_source(state.config)
     print("  Ingestion complete.")
+    print("  Architecture route:", selected_mode(state))
 
 
 def stage_analyze(state):
     from .analyzers.language_registry import build_project_model
     from .analyzers.python_adapter import prepare_python_analysis
 
-    # Build and save the neutral model before any paid stages. In a non-Python
-    # repository the inventory still exists, but the current Python-only
-    # architecture pipeline fails early with an actionable error.
+    # Keep a neutral source inventory alongside Python deep analysis.
+    # Auto mode routes non-Python snapshots to the unified stages.
     project = build_project_model(state.ingestion)
+    state.project_model = project
     state.language_coverage = project.coverage
     state.code_model_fingerprint = project.fingerprint()
     save_json(state.config.codemap / "code_model.json", project.to_dict())
@@ -176,6 +226,8 @@ def stage_analyze(state):
     omitted = [f for f in project.files if f.status in {"parse_error", "not_indexed", "unavailable_source"}]
     if omitted:
         state.warn(f"{len(omitted)} supported source file(s) could not be indexed; see code_model.json.")
+    if not any(m.language == "python" for m in project.modules):
+        raise ValueError("No parseable Python modules. Use --architecture-mode unified; inspect code_model.json.")
     result = state.analysis = prepare_python_analysis(state.ingestion, project, focus=state.config.focus)
     for name, values in (
         ("Modules", result.modules), ("Classes", result.all_classes),
@@ -494,7 +546,8 @@ def execute_stage(state, number, key, title, function, *, total):
         raise RuntimeError(f"Stage already completed: {key}")
     state.current_stage = key
     started = monotonic()
-    section(f"Step {number} / {total} — {title}")
+    section(f"Step {number} / {total} — {title}" if total is not None else
+            f"Step {number} — {title} (route selected after ingestion)")
     status = "failed"
     try:
         function(state)
@@ -509,8 +562,11 @@ def execute_stage(state, number, key, title, function, *, total):
 
 
 def execute_sequential(state):
-    for number, (key, title, function) in enumerate(STAGES, 1):
-        execute_stage(state, number, key, title, function, total=len(STAGES))
+    # The first step is shared; the remaining steps depend on the snapshot.
+    execute_stage(state, 1, *STAGES[0], total=None if selected_mode(state) is None else len(stages_for(state)))
+    stages = stages_for(state)
+    for number, (key, title, function) in enumerate(stages[1:], 2):
+        execute_stage(state, number, key, title, function, total=len(stages))
     state.current_stage = None
 
 
@@ -519,6 +575,8 @@ def run_pipeline(config, *, engine="sequential", checkpoint=False, resume=False)
     if engine not in {"sequential", "langgraph"}:
         raise ValueError(f"Unsupported pipeline engine: {engine}")
     if checkpoint or resume:
+        if config.architecture_mode != "python":
+            raise ValueError("Durable checkpoints currently require --architecture-mode python")
         if engine != "langgraph":
             raise ValueError("Checkpointing is supported by the LangGraph engine only")
         from .pipeline_checkpoint import CheckpointStore
@@ -556,6 +614,7 @@ def _run_pipeline(config, *, engine, state, checkpoint_store=None):
         print("  Include tests:", config.include_tests)
         print("  Offline:", config.offline)
         print("  Engine:", engine)
+        print("  Requested architecture mode:", config.architecture_mode)
         if engine == "langgraph":
             from .langgraph_pipeline import execute_langgraph
             execute_langgraph(state, checkpoint=checkpoint_store)
@@ -586,7 +645,10 @@ def _run_pipeline(config, *, engine, state, checkpoint_store=None):
         run_report = {
             "schema_version": "1.0", "project_name": config.project_name,
             "pipeline_status": pipeline_status, "exit_code": exit_code, "engine": engine,
-            "offline": config.offline, "elapsed_seconds": elapsed,
+            "offline": config.offline or selected_mode(state) == "unified", "elapsed_seconds": elapsed,
+            "requested_architecture_mode": config.architecture_mode,
+            "architecture_mode": selected_mode(state),
+            "expected_stage_count": len(stages_for(state)),
             "checkpoint_enabled": checkpoint_store is not None,
             "resumed_stages": resumed_stages,
             "checkpointed_stages": list(checkpoint_store.last_completed) if checkpoint_store else [],
@@ -599,7 +661,10 @@ def _run_pipeline(config, *, engine, state, checkpoint_store=None):
             "summary_coverage": state.summary_coverage,
             "language_coverage": state.language_coverage,
             "code_model_fingerprint": state.code_model_fingerprint,
-            "architecture_language_scope": ["python"],
+            "architecture_language_scope": ([lang for lang, row in state.language_coverage.get("languages", {}).items()
+                                              if row["parsed_files"]] if selected_mode(state) == "unified" else
+                                             ["python"] if selected_mode(state) == "python" else []),
+            "render_requested_count": len(state.unified_manifest["render_requested"]) if state.unified_manifest else None,
             "planned_summary_calls": state.planned_summary_calls,
             "oversized_functions": state.oversized_functions,
             "warnings": state.warnings, "partial_reasons": state.partial_reasons,
@@ -613,10 +678,13 @@ def _run_pipeline(config, *, engine, state, checkpoint_store=None):
         section("Pipeline summary")
         print(f"  Status:                {pipeline_status}")
         print(f"  Engine:                {engine}")
-        print(f"  Completed stages:      {len(state.completed_stages)}/{len(STAGES)}")
+        print(f"  Completed stages:      {len(state.completed_stages)}/{len(stages_for(state))}")
         print(f"  Semantic refinements:  {state.semantic_refinement_attempts}")
         print(f"  Render recovery runs:  {state.render_recovery_attempts}")
-        print(f"  Architecture PNGs:     {run_report['rendered_architecture_pngs']}/{run_report['view_count']}")
+        requested_views = run_report["render_requested_count"]
+        print(f"  Architecture PNGs:     {run_report['rendered_architecture_pngs']}/{requested_views if requested_views is not None else run_report['view_count']}")
+        if requested_views is not None:
+            print(f"  Full saved view pages: {run_report['view_count']}")
         print(f"  Quality gate:          {run_report['quality_status'] or 'not reached'}")
         print(f"  Total time:            {elapsed:.2f}s")
         for key, label in (("attempted_calls", "LLM attempted calls"), ("successful_calls", "Successful responses"),

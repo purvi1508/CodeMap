@@ -20,7 +20,7 @@ import sys
 import tempfile
 from uuid import uuid4
 
-from .architecture_pipeline import PipelineState, STAGES, TEST_IGNORE_PATTERNS
+from .architecture_pipeline import PipelineState, STAGES, ingest_source
 
 VERSION = "1.1"
 DIRECTORY = ".codemap-checkpoint"
@@ -353,7 +353,6 @@ class CheckpointStore:
             shutil.rmtree(temp)
 
     def restore(self):
-        from .ingest import CodeIngestor
         from .analyzers.language_registry import build_project_model
         from .analyzers.python_adapter import prepare_python_analysis
         document = self._read()
@@ -361,9 +360,7 @@ class CheckpointStore:
         self.identity = document["source"]
         if "ingest" in state.completed_stages:
             print("  Verifying source snapshot (no LLM requests)...")
-            ingestion = CodeIngestor(
-                ignore_patterns=set() if self.config.include_tests else TEST_IGNORE_PATTERNS
-            ).ingest(self.config.source)
+            ingestion = ingest_source(self.config)
             observed = source_identity(ingestion)
             if not self.identity or self.identity["identity"] != observed["identity"]:
                 raise ValueError("Source snapshot changed; resume refused to prevent mixing results")
