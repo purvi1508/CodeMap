@@ -1,14 +1,15 @@
-"""LangGraph v2 conditional execution engine for CodeMap's 14 validated stages.
+"""LangGraph v3 conditional execution engine for CodeMap's 14 validated stages.
 
 The graph state contains only progress and quality metadata; source code,
 AST objects, provider clients and API credentials are not graph channels.
 The existing mutable PipelineState is passed as a run-local dependency.
-This is an in-process state graph, not a durable checkpoint/resume engine.
+Optional CodeMap stage checkpoints restore run-local dependencies and
+start the graph at the next uncommitted node.
 """
 from __future__ import annotations
 
 from typing import Any
-from typing_extensions import TypedDict
+from typing_extensions import NotRequired, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
@@ -35,6 +36,7 @@ class ArchitectureGraphState(TypedDict):
 
 class ArchitectureGraphContext(TypedDict):
     pipeline: PipelineState
+    checkpoint: NotRequired[Any]
 
 
 def progress(state: PipelineState) -> ArchitectureGraphState:
@@ -64,6 +66,9 @@ def make_stage_node(number, key, title, function, *, total):
         if len(pipeline.completed_stages) != number - 1:
             raise RuntimeError(f"Unexpected execution order before stage {key}")
         execute_stage(pipeline, number, key, title, function, total=total)
+        checkpoint = runtime.context.get("checkpoint")
+        if checkpoint is not None:
+            checkpoint.commit(pipeline)
         return progress(pipeline)
     return node
 
@@ -75,6 +80,9 @@ def make_recovery_node(key, title, function):
         if graph_state["completed_stages"] != pipeline.completed_stages:
             raise RuntimeError(f"Graph progress diverged before {key}")
         execute_recovery_node(pipeline, key, title, function)
+        checkpoint = runtime.context.get("checkpoint")
+        if checkpoint is not None:
+            checkpoint.commit(pipeline)
         return progress(pipeline)
     return node
 
@@ -87,7 +95,7 @@ def route_validation(state: ArchitectureGraphState) -> str:
     return "recover_render" if state["needs_render_recovery"] else END
 
 
-def build_graph(stages=None):
+def build_graph(stages=None, *, start_at=None):
     """Compile exactly-once core stages plus bounded conditional recovery.
 
     Production has two optional branches, not automatic LangGraph retries.
@@ -101,7 +109,10 @@ def build_graph(stages=None):
     builder = StateGraph(ArchitectureGraphState, context_schema=ArchitectureGraphContext)
     for number, (key, title, function) in enumerate(stages, 1):
         builder.add_node(key, make_stage_node(number, key, title, function, total=len(stages)))
-    builder.add_edge(START, keys[0])
+    allowed_start = set(keys) | ({"refine_dataflow", "recover_render"} if production else set())
+    if start_at is not None and start_at not in allowed_start:
+        raise ValueError(f"Invalid graph entry node: {start_at}")
+    builder.add_edge(START, start_at or keys[0])
     for source, target in zip(keys, keys[1:]):
         if production and source == "dataflow":
             continue
@@ -122,29 +133,48 @@ def build_graph(stages=None):
     return builder.compile()
 
 
-def execute_langgraph(state: PipelineState, *, stages=None) -> ArchitectureGraphState:
-    """Run a fresh in-process graph and save local orchestration artifacts.
+def next_node(state: PipelineState):
+    """Select the first uncommitted core or optional node."""
+    keys = [key for key, _, _ in STAGES]
+    completed = state.completed_stages
+    if completed != keys[:len(completed)]:
+        raise ValueError("Invalid committed stage prefix")
+    if completed:
+        last = completed[-1]
+        if last == "dataflow" and needs_dataflow_refinement(state):
+            return "refine_dataflow"
+        if last == "validate":
+            return "recover_render" if needs_render_recovery(state) else END
+    return keys[len(completed)] if len(completed) < len(keys) else END
 
-    Failure is propagated to the common pipeline runner, which writes usage
-    and failure diagnostics even for an interrupted graph.
-    """
+
+def execute_langgraph(state: PipelineState, *, stages=None, checkpoint=None) -> ArchitectureGraphState:
+    """Run a fresh graph or resume at a verified CodeMap checkpoint boundary."""
     production = stages is None
     stages = tuple(STAGES if production else stages)
-    if state.completed_stages or state.current_stage is not None:
-        raise ValueError("LangGraph engine currently requires a fresh run; durable resume is not implemented")
+    if checkpoint is not None and not production:
+        raise ValueError("Checkpointing is supported only for the production graph")
+    if state.current_stage is not None or (state.completed_stages and checkpoint is None):
+        raise ValueError("LangGraph engine requires a fresh run or a verified checkpoint")
+    start = next_node(state) if production else stages[0][0]
     graph = build_graph(None if production else stages)
-    # Export Mermaid text directly: no remote rendering service or LLM call.
     graph_path = state.config.codemap / "pipeline_graph.mmd"
     graph_path.parent.mkdir(parents=True, exist_ok=True)
     graph_path.write_text(graph.get_graph().draw_mermaid(), encoding="utf-8")
+    resumed_stages = list(state.completed_stages)
     result: dict[str, Any] | None = None
     completed = False
     try:
-        result = graph.invoke(
-            progress(state),
-            config={"recursion_limit": len(stages) + 8},
-            context={"pipeline": state},
-        )
+        if start == END:
+            result = progress(state)
+        else:
+            if start != stages[0][0]:
+                graph = build_graph(start_at=start)
+            result = graph.invoke(
+                progress(state),
+                config={"recursion_limit": len(stages) + 8},
+                context={"pipeline": state, "checkpoint": checkpoint},
+            )
         expected = [key for key, _, _ in stages]
         if result.get("completed_stages") != expected or state.completed_stages != expected:
             raise RuntimeError("Compiled graph completed without executing every expected stage")
@@ -152,10 +182,12 @@ def execute_langgraph(state: PipelineState, *, stages=None) -> ArchitectureGraph
         completed = True
         return progress(state)
     finally:
-        # This report can diagnose a failed/interrupted graph. It is NOT a
-        # checkpoint, and cannot resume the in-memory ingestion object.
         save_json(state.config.codemap / "graph_execution.json", {
-            "schema_version": "1.1", "engine": "langgraph", "completed": completed,
+            "schema_version": "1.2", "engine": "langgraph", "completed": completed,
             "state": progress(state), "stopped_at_stage": state.current_stage,
-            "stage_trace": state.stage_trace, "durable_resume_supported": False,
+            "stage_trace": state.stage_trace, "durable_resume_supported": checkpoint is not None,
+            "checkpoint_enabled": checkpoint is not None,
+            "resumed_stages": resumed_stages,
+            "entry_node": start,
+            "checkpointed_stages": list(checkpoint.last_completed) if checkpoint else [],
         })

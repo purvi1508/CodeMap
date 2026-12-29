@@ -41,6 +41,11 @@ def parse_args(argv=None):
                         help="Fresh output directory (default: repository's CodeMap root)")
     parser.add_argument("--engine", choices=("sequential", "langgraph"), default="sequential",
                         help="Pipeline execution engine (default: sequential)")
+    checkpoint_options = parser.add_mutually_exclusive_group()
+    checkpoint_options.add_argument("--checkpoint", action="store_true",
+        help="Opt in to local, durable per-node checkpoints (LangGraph; explicit output directory)")
+    checkpoint_options.add_argument("--resume", action="store_true",
+        help="Resume a checkpointed LangGraph run using the same source, output directory and settings")
     parser.add_argument("--include-tests", action="store_true",
                         help="Include test files in the analysis")
     parser.add_argument("--name", help="Project display name")
@@ -71,6 +76,9 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if (args.checkpoint or args.resume) and (args.engine != "langgraph" or args.output_dir is None):
+        print("  --checkpoint and --resume require --engine langgraph and an explicit --output-dir.")
+        return 1
     # Preserve existing shell-provided environment variables and .env provider support.
     load_dotenv(HERE / ".env")
     config = PipelineConfig(
@@ -93,11 +101,12 @@ def main(argv=None):
             print("  Alternatively use --engine sequential.")
             return 1
     try:
-        ensure_fresh_outputs(config, explicit_output=args.output_dir is not None)
+        if not args.resume:
+            ensure_fresh_outputs(config, explicit_output=args.output_dir is not None)
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"  Cannot start pipeline: {exc}")
         return 1
-    return run_pipeline(config, engine=args.engine)
+    return run_pipeline(config, engine=args.engine, checkpoint=args.checkpoint, resume=args.resume)
 
 
 if __name__ == "__main__":

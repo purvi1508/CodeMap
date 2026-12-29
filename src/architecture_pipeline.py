@@ -500,7 +500,25 @@ def execute_sequential(state):
     state.current_stage = None
 
 
-def run_pipeline(config, *, engine="sequential"):
+def run_pipeline(config, *, engine="sequential", checkpoint=False, resume=False):
+    """Start or resume a run; refuse mismatched checkpoints before rewriting reports."""
+    if engine not in {"sequential", "langgraph"}:
+        raise ValueError(f"Unsupported pipeline engine: {engine}")
+    if checkpoint or resume:
+        if engine != "langgraph":
+            raise ValueError("Checkpointing is supported by the LangGraph engine only")
+        from .pipeline_checkpoint import CheckpointStore
+        try:
+            with CheckpointStore(config, resume=resume).locked() as store:
+                state = store.restore() if resume else PipelineState(config)
+                return _run_pipeline(config, engine=engine, state=state, checkpoint_store=store)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+            print(f"  Cannot prepare checkpoint: {exc}")
+            return 1
+    return _run_pipeline(config, engine=engine, state=PipelineState(config))
+
+
+def _run_pipeline(config, *, engine, state, checkpoint_store=None):
     """Run the chosen engine and report actual usage after preflight.
 
     Both engines execute one stage at a time: the LLM rate limiter and scoped
@@ -509,11 +527,15 @@ def run_pipeline(config, *, engine="sequential"):
     if engine not in {"sequential", "langgraph"}:
         raise ValueError(f"Unsupported pipeline engine: {engine}")
     from .ai.llm_runtime import get_usage_stats, reset_usage_stats
-    state = PipelineState(config)
     started = monotonic()
     pipeline_status = "failed"
     exit_code = 1
     reset_usage_stats()
+    resumed_stages = list(state.completed_stages)
+    if checkpoint_store is not None and not checkpoint_store.resume:
+        # Commit the empty prefix, so even a failure during initial ingestion
+        # has an identifiable run that can be resumed.
+        checkpoint_store.commit(state)
     try:
         print("  Source:", config.source)
         print("  Output:", config.output_root)
@@ -522,7 +544,7 @@ def run_pipeline(config, *, engine="sequential"):
         print("  Engine:", engine)
         if engine == "langgraph":
             from .langgraph_pipeline import execute_langgraph
-            execute_langgraph(state)
+            execute_langgraph(state, checkpoint=checkpoint_store)
         else:
             execute_sequential(state)
         pipeline_status, exit_code = outcome(state)
@@ -540,10 +562,20 @@ def run_pipeline(config, *, engine="sequential"):
         elapsed = round(monotonic() - started, 2)
         usage = dict(get_usage_stats())
         usage.update({"pipeline_status": pipeline_status, "elapsed_seconds": elapsed, "engine": engine})
+        if checkpoint_store is not None:
+            from .pipeline_checkpoint import sum_usage, usage_counts
+            usage["previous_committed_usage"] = checkpoint_store.base_usage
+            usage["recorded_usage_including_prior_checkpoint"] = sum_usage(
+                checkpoint_store.base_usage, usage_counts(usage))
+            usage["usage_scope"] = ("Top-level counters describe this process. Combined counters include "
+                                    "the previous committed prefix but may omit calls in earlier interrupted nodes.")
         run_report = {
             "schema_version": "1.0", "project_name": config.project_name,
             "pipeline_status": pipeline_status, "exit_code": exit_code, "engine": engine,
             "offline": config.offline, "elapsed_seconds": elapsed,
+            "checkpoint_enabled": checkpoint_store is not None,
+            "resumed_stages": resumed_stages,
+            "checkpointed_stages": list(checkpoint_store.last_completed) if checkpoint_store else [],
             "completed_stages": state.completed_stages, "stopped_at_stage": state.current_stage,
             "stage_trace": state.stage_trace,
             "recovery_events": state.recovery_events,

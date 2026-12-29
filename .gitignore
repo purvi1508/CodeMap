@@ -36,3 +36,7 @@ dist/
 .ruff_cache/
 .mypy_cache/
 .coverage
+
+runs/
+.codemap-checkpoint/
+.env
