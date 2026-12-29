@@ -211,7 +211,7 @@ class GitHubLoader:
             Normalized HTTPS URL
         """
         # Remove .git suffix
-        url = url.rstrip('.git')
+        url = url.strip().rstrip('/').removesuffix('.git')
         
         # Convert SSH to HTTPS
         if url.startswith('git@github.com:'):

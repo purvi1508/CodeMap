@@ -79,6 +79,24 @@ class SystemProfilerTests(unittest.TestCase):
         profile = build_system_profile(data)
         self.assertEqual(profile["profile"]["primary_system_type"]["status"], "import_based_candidate")
 
+    def test_django_wsgi_and_url_imports_outrank_management_cli(self):
+        data = fixture()
+        data["imports"] += [
+            {"kind":"unresolved_or_third_party_candidate","import_module":"django.core.wsgi",
+             "import_symbol":"get_wsgi_application","source":ref("wsgi.py")},
+            {"kind":"unresolved_or_third_party_candidate","import_module":"django.urls",
+             "import_symbol":"path","source":ref("urls.py")},
+        ]
+        result = build_system_profile(data)["profile"]
+        self.assertEqual(result["primary_system_type"]["label"], "Web/API application candidate")
+        self.assertEqual(result["primary_system_type"]["status"], "framework_interface_import_candidate")
+        self.assertTrue(any(x["label"]=="CLI application" for x in result["system_type_candidates"]))
+
+    def test_framework_import_without_interface_evidence_stays_weaker(self):
+        data=fixture()
+        data["imports"].append(imp("django"))
+        self.assertEqual(build_system_profile(data)["profile"]["primary_system_type"]["label"],"CLI application")
+
     def test_save_and_validate_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "system_profile.json"

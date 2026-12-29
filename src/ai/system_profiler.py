@@ -153,6 +153,32 @@ def classify_system(evidence, technologies):
         candidates.append({"label": label, "status": status, "reason": reason,
                            "source_refs": dedup_refs(refs)})
 
+    # A management script or argparse import must not outrank evidence of a
+    # web application. Require recognized interface-specific imports; a
+    # general framework import by itself remains a weaker candidate.
+    external_imports = [i for i in evidence.get("imports", [])
+                        if i.get("kind") != "internal_static_candidate"]
+    django_launch = [i for i in external_imports
+                     if (i.get("import_module"), i.get("import_symbol")) in {
+                         ("django.core.wsgi", "get_wsgi_application"),
+                         ("django.core.asgi", "get_asgi_application")}]
+    django_routes = [i for i in external_imports if i.get("import_module") == "django.urls"
+                     and i.get("import_symbol") in {"path", "re_path", "include"}]
+    interface_refs = []
+    if django_launch and django_routes:
+        interface_refs = [i["source"] for i in django_launch + django_routes]
+    else:
+        constructors = {("fastapi", "FastAPI"), ("flask", "Flask"),
+                        ("starlette.applications", "Starlette")}
+        interface_refs = [i["source"] for i in external_imports
+                          if (i.get("import_module"), i.get("import_symbol")) in constructors
+                          and i.get("source")]
+    if interface_refs:
+        add("Web/API application candidate", "framework_interface_import_candidate",
+            "Recognized web application interface imports (WSGI/ASGI and routing, or an application constructor). "
+            "These support a web-interface candidate; invocation and live deployment are not verified.",
+            interface_refs)
+
     if scripts or (guards and categories["command_line"]):
         add("CLI application", "supported_by_entry_point_evidence",
             "Package command entry point or runnable main guard plus command-line library import.",
@@ -171,7 +197,7 @@ def classify_system(evidence, technologies):
         "image_video_processing": "Image/video-processing application candidate",
     }
     for category, label in web.items():
-        if categories[category]:
+        if categories[category] and not (category == "web_framework" and interface_refs):
             add(label, "import_based_candidate",
                 "Relevant library imported; full application behavior requires source and configuration review.",
                 [r for t in categories[category] for r in t["source_refs"]])

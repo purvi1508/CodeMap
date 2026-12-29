@@ -212,6 +212,14 @@ def context_view(name,evidence,profile,component,workflow,dataflow,deployment):
                 details={"primary_system_type":primary,"operation_candidates":profile.get("operation_candidates",[]),
                          "deployment_status":deployment["status"]})]
     edges=[]; entries=[]; inputs=[]; outputs=[]; integrations=[]
+    if primary.get("status")=="framework_interface_import_candidate":
+        ident=sid("E",name+":web-interface")
+        loc=refs(primary.get("source_refs"))
+        nodes.append(node(ident,"Web/API interface","entry",subtitle="Framework interface candidate",
+                          description=primary.get("reason",""),icon="application",
+                          source_refs=loc,status="framework_interface_import_candidate"))
+        entries.append(ident)
+        edges.append(edge(ident,central,"declared_entry","Interface candidate",source_refs=loc))
     for launch in deployment.get("launch_contexts",[]):
         ident=sid("E",launch["id"])
         declarations=launch.get("declarations",[])
@@ -227,25 +235,33 @@ def context_view(name,evidence,profile,component,workflow,dataflow,deployment):
         edges.append(edge(ident,central,"declared_entry","Invokes",source_refs=loc,source_ids=[launch["id"]]))
     # Artifacts belong to the focal operation, not necessarily every operation.
     # Preserve this scope rather than claiming system-wide runtime I/O.
+    io_groups=defaultdict(list)
     for item in dataflow.get("lineage",{}).get("items",[]):
-        kind=item.get("kind")
-        if kind not in {"external_input","external_output"}:
-            continue
-        title,icon=artifact_style(item)
-        ident=sid("A",item["id"])
+        if item.get("kind") in {"external_input","external_output"}:
+            # Collapse repeated observations of the same named artifact in
+            # the context overview; keep all distinct lineage and refs.
+            io_groups[(item["kind"],item["name"])].append(item)
+    for (kind,artifact),items in sorted(io_groups.items()):
+        title,icon=artifact_style(items[0])
+        ids=[item["id"] for item in items]
+        ident=sid("A",kind+":"+artifact)
         node_kind="input" if kind=="external_input" else "output"
-        loc=refs(item.get("refs"))
-        nodes.append(node(ident,title,node_kind,subtitle=", ".join(item.get("operation_hints",[])),
+        loc=refs([r for item in items for r in item.get("refs",[])])
+        hints=sorted({h for item in items for h in item.get("operation_hints",[])})
+        subtitle=", ".join(hints)
+        if len(items)>1:
+            subtitle=f"{len(items)} source observations · "+subtitle
+        nodes.append(node(ident,title,node_kind,subtitle=subtitle,
                           icon=icon,description=f"Source-level {node_kind} candidate for the focal operation.",
-                          source_refs=loc,source_ids=[item["id"],focus] if focus else [item["id"]],
-                          details={"focus":focus_name,"observed_apis":item.get("operation_hints",[])},
+                          source_refs=loc,source_ids=ids+([focus] if focus else []),
+                          details={"focus":focus_name,"observed_apis":hints,"lineage_item_ids":ids},
                           status="static_io_candidate"))
         if kind=="external_input":
             inputs.append(ident)
-            edges.append(edge(ident,central,"io_read_candidate","Input",source_refs=loc,source_ids=[item["id"]]))
+            edges.append(edge(ident,central,"io_read_candidate","Input",source_refs=loc,source_ids=ids))
         else:
             outputs.append(ident)
-            edges.append(edge(central,ident,"io_write_candidate","Output candidate",source_refs=loc,source_ids=[item["id"]]))
+            edges.append(edge(central,ident,"io_write_candidate","Output candidate",source_refs=loc,source_ids=ids))
     # Group source integration sites by exact lexical API, not by a guessed
     # remote host or database name.
     by_api=defaultdict(list)
@@ -268,7 +284,7 @@ def context_view(name,evidence,profile,component,workflow,dataflow,deployment):
                       group("GOUT","Output artifacts","boundary",outputs),
                       group("GINT","Integration APIs (candidates)","boundary",integrations)],
                      purpose="Understand the application boundary and source-supported interaction candidates.",
-                     note="Entry points are declarations; file and display I/O are scoped to the focal operation. "
+                     note="Entry interfaces are declarations or explicitly labeled candidates; I/O is scoped to the focal operation. "
                           "Client API calls do not establish remote systems. Not a runtime trace.")
 
 

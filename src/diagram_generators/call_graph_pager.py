@@ -1,97 +1,90 @@
+"""Bounded Mermaid pages for the legacy Python call graph.
+
+Retains each distinct (caller, callee) pair exactly once, without trusting the
+legacy renderer's punctuation-based node IDs. The original full graph remains
+available; these are navigable source pages, not runtime traces.
+"""
+from __future__ import annotations
+
 from collections import defaultdict
-from pathlib import Path
-import html
+from hashlib import sha256
 import json
+from pathlib import Path
+import re
 
 
-def save_call_graph_pages(
-    analysis_result,
-    output_dir,
-    max_edges=100,
-):
-    """Generate smaller call graphs grouped by caller module."""
+def _node_id(name: str) -> str:
+    return "N" + sha256(name.encode("utf-8")).hexdigest()
 
-    if max_edges <= 0:
-        raise ValueError("max_edges must be positive.")
 
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+def _label(name: str) -> str:
+    # Keep labels human-readable while excluding Mermaid/HTML syntax and
+    # control characters. The exact original name is retained in the manifest.
+    label = re.sub(r"\s+", " ", name).strip()
+    label = label.translate(str.maketrans({'"': '”', '<': '‹', '>': '›',
+                                           '[': '［', ']': '］', '&': '＆',
+                                           '#': '＃', '\\': '／', '`': '’'}))
+    label = "".join(c for c in label if c.isprintable())
+    return label if len(label) <= 100 else label[:46] + "…" + label[-50:]
 
-    groups = defaultdict(set)
 
-    # Group and deduplicate call relationships
-    for edge in analysis_result.call_graph:
-        module = edge.caller.rpartition(".")[0] or "global"
+def _page_text(pairs):
+    nodes = sorted({name for pair in pairs for name in pair})
+    lines = ["flowchart LR", "    %% Static call candidates; not execution order."]
+    lines.extend(f'    {_node_id(name)}["{_label(name)}"]' for name in nodes)
+    lines.extend(f"    {_node_id(src)} --> {_node_id(dst)}" for src, dst in pairs)
+    return "\n".join(lines) + "\n"
 
-        groups[module].add(
-            (edge.caller, edge.callee)
-        )
 
+def save_call_graph_pages(analysis_result, output_dir, *, max_edges=100,
+                          max_nodes=48, max_text_units=45000):
+    """Save bounded pages and a manifest, returning the page records."""
+    if type(max_edges) is not int or not 1 <= max_edges <= 500:
+        raise ValueError("max_edges must be between 1 and 500")
+    if type(max_nodes) is not int or not 2 <= max_nodes <= 100:
+        raise ValueError("max_nodes must be between 2 and 100")
+    if type(max_text_units) is not int or not 1000 <= max_text_units <= 50000:
+        raise ValueError("max_text_units must be between 1000 and 50000")
+    pairs = sorted({(edge.caller, edge.callee) for edge in analysis_result.call_graph})
+    by_module = defaultdict(list)
+    for caller, callee in pairs:
+        by_module[caller.rpartition(".")[0] or caller].append((caller, callee))
+    output = Path(output_dir)
+    if output.is_symlink() or (output.exists() and (not output.is_dir() or any(output.iterdir()))):
+        raise ValueError("Call graph page directory must be empty")
+    output.mkdir(parents=True, exist_ok=True)
     manifest = []
-
-    for module_index, (module, edges) in enumerate(
-        sorted(groups.items()), start=1
-    ):
-        edges = sorted(edges)
-
-        for start in range(0, len(edges), max_edges):
-            page = edges[start:start + max_edges]
-            page_number = start // max_edges + 1
-
-            nodes = sorted({
-                node
-                for edge in page
-                for node in edge
-            })
-
-            # Short, collision-free Mermaid node IDs
-            node_ids = {
-                node: f"n{i}"
-                for i, node in enumerate(nodes)
-            }
-
-            lines = ["flowchart TD"]
-
-            # Generate node definitions
-            for node in nodes:
-                label = html.escape(node[-100:], quote=True)
-
-                lines.append(
-                    f'    {node_ids[node]}["{label}"]'
-                )
-
-            # Generate relationships
-            for caller, callee in page:
-                lines.append(
-                    f"    {node_ids[caller]} --> "
-                    f"{node_ids[callee]}"
-                )
-
-            filename = (
-                f"call_graph_{module_index:03d}"
-                f"_{page_number:02d}.mmd"
-            )
-
-            path = output_dir / filename
-
-            path.write_text(
-                "\n".join(lines),
-                encoding="utf-8",
-            )
-
-            manifest.append({
-                "module": module,
-                "page": page_number,
-                "file": filename,
-                "nodes": len(nodes),
-                "edges": len(page),
-            })
-
-    manifest_path = output_dir / "manifest.json"
-
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2),
-        encoding="utf-8",
-    )
-
+    for group_number, (module, group_pairs) in enumerate(sorted(by_module.items()), 1):
+        page = []
+        nodes = set()
+        page_number = 0
+        def flush():
+            nonlocal page, nodes, page_number
+            if not page:
+                return
+            page_number += 1
+            filename = f"call_graph_{group_number:03d}_{page_number:02d}.mmd"
+            text = _page_text(page)
+            units = len(text.encode("utf-16-le")) // 2
+            if units > max_text_units:
+                raise ValueError("Call graph page exceeds text budget")
+            (output / filename).write_text(text, encoding="utf-8")
+            manifest.append({"file": filename, "group": module, "edges": len(page),
+                             "nodes": len(nodes), "text_utf16_units": units,
+                             "relationships": [{"caller": a, "callee": b} for a, b in page]})
+            page, nodes = [], set()
+        for pair in group_pairs:
+            candidate_nodes = nodes.union(pair)
+            candidate = page + [pair]
+            if page and (len(candidate) > max_edges or len(candidate_nodes) > max_nodes or
+                         len(_page_text(candidate).encode("utf-16-le")) // 2 > max_text_units):
+                flush()
+            page.append(pair)
+            nodes.update(pair)
+        flush()
+    observed = [(r["caller"], r["callee"]) for p in manifest for r in p["relationships"]]
+    if sorted(observed) != pairs:
+        raise RuntimeError("Pagination did not preserve all distinct call pairs")
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False),
+                                          encoding="utf-8")
     return manifest

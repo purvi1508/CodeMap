@@ -142,6 +142,16 @@ def module_groups(evidence, profile):
             description = "Packaging script candidate supported by observed packaging-library imports."
         else:
             role = "interface" if ids & roots else "orchestration" if primary_module in mids else "unknown"
+            last = name.rsplit(".", 1)[-1].lower()
+            candidate_roles = {"api":"interface", "urls":"interface", "wsgi":"interface", "asgi":"interface",
+                               "views":"presentation", "front":"presentation", "frontend":"presentation",
+                               "routes":"interface", "routers":"interface", "cli":"interface",
+                               "integrations":"integration", "integration":"integration", "adapters":"integration",
+                               "utils":"utilities", "utilities":"utilities", "lib":"support", "helpers":"utilities",
+                               "storage":"persistence", "repositories":"persistence"}
+            convention = role=="unknown" and last in candidate_roles
+            if convention:
+                role=candidate_roles[last]
             title = name.rsplit(".", 1)[-1].replace("_", " ").replace("-", " ").title()
             hints = []
             ranked = sorted(ids & set(functions), key=lambda fid: (fid not in reached, fid))
@@ -151,9 +161,14 @@ def module_groups(evidence, profile):
                     hints.append(short(summary["purpose"], 130))
                 if len(hints) == 2:
                     break
-            description = " / ".join(hints) if hints else (
-                "Indexed Python source modules; responsibilities not semantically established."
-            )
+            count = f"{len(mids)} indexed module(s); {len(ids)} function(s)."
+            if hints:
+                description = " / ".join(hints)
+            elif convention:
+                description = count + f" Role suggested by the name '{last}'; not verified."
+            else:
+                description = count + " Responsibility not established."
+
         result.append({"title": title, "responsibility": short(description, 300),
                        "role": role, "module_ids": sorted(mids)})
     return result
