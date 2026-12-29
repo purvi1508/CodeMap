@@ -2,3 +2,6 @@ langchain_openai
 openai 
 python-dotenv
 tiktoken
+PyYAML>=6.0,<7
+Pillow>=10.0
+langgraph>=1,<2

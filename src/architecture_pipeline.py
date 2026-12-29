@@ -1,0 +1,558 @@
+"""CodeMap's modular, sequential pipeline.
+
+Each stage consumes a shared in-memory state. Ingestion happens exactly once.
+The architecture stages use the source-grounded models, not the legacy
+LLM-generated Mermaid architecture. The stage functions can later become
+LangGraph nodes without changing the analysis implementation.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+import json
+import os
+from pathlib import Path
+import shutil
+from time import monotonic
+from typing import Any
+
+# All stages import their dependencies when called, rather than at CLI import.
+TEST_IGNORE_PATTERNS = {"tests", "test", "__tests__", "conftest.py", "test_*.py", "*_test.py"}
+REQUIRED_STRUCTURAL_TYPES = {"class", "dependency", "call_graph"}
+SUMMARY_FIELDS = {"purpose", "inputs", "outputs", "notes"}
+
+
+def section(title):
+    print(f"\n{'─' * 60}\n  {title}\n{'─' * 60}")
+
+
+def save_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    if temp.is_symlink():
+        temp.unlink()
+    temp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
+
+
+@contextmanager
+def output_token_budget(tokens):
+    """Stage-local completion cap; do not mutate .env or other stages."""
+    key = "LLM_MAX_OUTPUT_TOKENS"
+    previous = os.environ.get(key)
+    if tokens is not None:
+        os.environ[key] = str(tokens)
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = previous
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    source: str
+    output_root: Path
+    project_name: str
+    include_tests: bool = False
+    focus: str | None = None
+    batch_size: int = 10
+    offline: bool = False
+    workflow_max_output_tokens: int = 4000
+    dataflow_max_output_tokens: int = 4000
+    skip_structural_render: bool = False
+    legacy_icons: bool = False
+    legacy_icons_path: Path | None = None
+    icons_dir: Path | None = None
+    dpi: int = 144
+    strict: bool = False
+
+    @property
+    def codemap(self):
+        return self.output_root / "codemap"
+
+    @property
+    def diagrams(self):
+        return self.output_root / "diagrams"
+
+    @property
+    def architecture(self):
+        return self.codemap / "architecture_rendered"
+
+
+@dataclass
+class PipelineState:
+    config: PipelineConfig
+    ingestion: Any = None
+    analysis: Any = None
+    summaries_path: Path | None = None
+    patterns_path: Path | None = None
+    planned_summary_calls: int = 0
+    oversized_functions: int = 0
+    summary_coverage: dict = field(default_factory=dict)
+    structural_paths: list[Path] = field(default_factory=list)
+    paginated_graphs: set[Path] = field(default_factory=set)
+    structural_skip: set[Path] = field(default_factory=set)
+    structural_manifest: dict = field(default_factory=dict)
+    evidence: dict | None = None
+    profile: dict | None = None
+    component: dict | None = None
+    workflow: dict | None = None
+    dataflow: dict | None = None
+    deployment: dict | None = None
+    view_plan: dict | None = None
+    render_manifest: dict | None = None
+    quality: dict | None = None
+    completed_stages: list[str] = field(default_factory=list)
+    current_stage: str | None = None
+    stage_trace: list[dict] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    partial_reasons: list[str] = field(default_factory=list)
+
+    def warn(self, message, *, partial=False):
+        print("  Warning:", message)
+        self.warnings.append(str(message))
+        if partial:
+            self.partial_reasons.append(str(message))
+
+
+def ensure_fresh_outputs(config, *, explicit_output):
+    """Reject stale/mixed outputs; never delete or overwrite an old run."""
+    root = config.output_root
+    if explicit_output and root.exists() and (not root.is_dir() or any(root.iterdir())):
+        raise ValueError("Please choose an empty output directory to avoid mixing runs.")
+    for path in (config.codemap, config.diagrams):
+        if path.is_symlink() or (path.exists() and (not path.is_dir() or any(path.iterdir()))):
+            raise ValueError(f"Existing output at {path}. Choose a fresh --output-dir; old results were not modified.")
+    if not shutil.which("dot"):
+        raise RuntimeError("Graphviz 'dot' not found. macOS: brew install graphviz")
+    if config.legacy_icons and (not config.legacy_icons_path or not config.legacy_icons_path.is_file()):
+        raise ValueError("--legacy-icons requires the existing icon_link.json file")
+    config.codemap.mkdir(parents=True, exist_ok=True)
+    config.diagrams.mkdir(parents=True, exist_ok=True)
+
+
+def stage_ingest(state):
+    from .ingest import CodeIngestor
+    cfg = state.config
+    state.ingestion = CodeIngestor(ignore_patterns=set() if cfg.include_tests else TEST_IGNORE_PATTERNS).ingest(cfg.source)
+    print("  Ingestion complete.")
+
+
+def stage_analyze(state):
+    from .analyzers import CodeAnalyzer
+    result = state.analysis = CodeAnalyzer().analyze(state.ingestion)
+    if not result.modules:
+        raise RuntimeError("No supported Python source modules were discovered.")
+    for name, values in (
+        ("Modules", result.modules), ("Classes", result.all_classes),
+        ("Functions", result.all_functions), ("Dependencies", result.dependencies),
+        ("Call edges", result.call_graph),
+    ):
+        print(f"  {name:<14}: {len(values)}")
+    # Keep the original function inventory schema and canonical IDs.
+    functions = []
+    for f in result.all_functions:
+        functions.append({
+            "function_id": getattr(f, "function_id", None),
+            "name": f.name,
+            "file": str(f.file_path) if getattr(f, "file_path", None) is not None else None,
+            "class": getattr(f, "class_name", None),
+            "signature": getattr(f, "signature", None),
+            "complexity": f.complexity,
+            "line": f.line_number,
+            "end_line": f.end_line_number,
+        })
+    save_json(state.config.codemap / "function_summary.json", {
+        "function_count": len(functions), "function_names": [f["name"] for f in functions],
+        "functions": functions,
+    })
+    # Check the current AST-based workflow supports this repo and requested
+    # operation BEFORE paid calls, rather than failing at the end of a run.
+    from .ai.architecture_views import SourceIndex
+    index = SourceIndex(state.ingestion)
+    if not index.functions:
+        raise ValueError("No supported Python functions/methods found for workflow analysis.")
+    if state.config.focus:
+        index.select_focus(state.config.focus)
+
+
+def stage_structural(state):
+    from .diagram_generators import DiagramGenerator
+    from .ai.mmd_postprocessor import MmdPostProcessor
+    cfg = state.config
+    diagrams = DiagramGenerator().generate_all(state.analysis)
+    diagrams.save_all(str(cfg.diagrams))
+    state.structural_paths = [
+        cfg.diagrams / f"{d.diagram_type.value}_{i}{d.get_file_extension()}"
+        for i, d in enumerate(diagrams.diagrams)
+    ]
+    types = {d.diagram_type.value for d in diagrams.diagrams}
+    if not REQUIRED_STRUCTURAL_TYPES <= types:
+        state.warn("Some required structural Mermaid types were not generated.", partial=True)
+    post = MmdPostProcessor()
+    injector = None
+    if cfg.legacy_icons:
+        from .ai.mmd_icon_injector import MmdIconInjector
+        injector = MmdIconInjector(cfg.legacy_icons_path)
+    # Use the renderer's conservative size limit if available; no instance/LLM.
+    text_limit = 50000
+    if not cfg.offline and not cfg.skip_structural_render:
+        from .ai.mmd_renderer import MmdRenderer
+        text_limit = int(getattr(MmdRenderer, "MAX_TEXT_SIZE", text_limit))
+    expected_edges = len({(e.caller, e.callee) for e in state.analysis.call_graph})
+    manifest = []
+    for path in state.structural_paths:
+        if not path.is_file():
+            state.warn(f"Missing structural diagram: {path.name}", partial=True)
+            continue
+        original = path.read_text(encoding="utf-8")
+        updated = post.process_text(original)
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+        if injector:
+            injector.process_file(path)
+        text = path.read_text(encoding="utf-8")
+        oversized = len(text.encode("utf-16-le")) // 2 > text_limit
+        is_call_graph = path.name.startswith("call_graph_")
+        if is_call_graph and (oversized or expected_edges > 400):
+            from .diagram_generators.call_graph_pager import save_call_graph_pages
+            pages_dir = cfg.diagrams / "call_graph_pages"
+            manifest = save_call_graph_pages(state.analysis, pages_dir, max_edges=100)
+            preserved = sum(page["edges"] for page in manifest)
+            all_exist = all((pages_dir / page["file"]).is_file() for page in manifest)
+            if manifest and all_exist and preserved == expected_edges:
+                state.paginated_graphs.add(path)
+                state.structural_skip.add(path)
+                print(f"  Call graph: {len(manifest)} pages, {preserved}/{expected_edges} relationships preserved.")
+            else:
+                state.structural_skip.add(path)
+                state.warn(f"Call graph pagination incomplete: {preserved}/{expected_edges} relationships.", partial=True)
+        elif oversized:
+            state.structural_skip.add(path)
+            state.warn(f"Retained oversized Mermaid source without rendering: {path.name}", partial=True)
+    state.structural_manifest = {
+        "generated_types": sorted(types), "call_graph_pages": manifest,
+        "expected_unique_call_edges": expected_edges, "render_results": [],
+        "legacy_remote_icons_enabled": cfg.legacy_icons,
+    }
+    print(f"  Generated {len(state.structural_paths)} structural diagram source(s).")
+    save_json(cfg.diagrams / "structural_manifest.json", state.structural_manifest)
+
+
+def stage_summaries(state):
+    cfg = state.config
+    functions = state.analysis.all_functions
+    if cfg.offline:
+        state.summary_coverage = {"mode": "offline", "expected": len(functions),
+                                  "valid": 0, "missing": len(functions)}
+        print("  Offline: function LLM summaries not requested.")
+        return
+    from .ai import FunctionSummarizer
+    path = cfg.codemap / "function_llm_summaries.json"
+    try:
+        summarizer = FunctionSummarizer(batch_size=cfg.batch_size)
+        # Preserve the existing token-aware batch preview.
+        contexts = [summarizer._build_context(f) for f in functions]
+        batches, oversized = summarizer.plan_batches(contexts)
+        state.planned_summary_calls = len(batches)
+        state.oversized_functions = len(oversized)
+        print(f"  Planned calls: {len(batches)}; oversized functions: {len(oversized)}")
+        summaries = summarizer.summarize(state.analysis, output_path=path)
+        if not isinstance(summaries, dict) or not path.is_file():
+            raise ValueError("Function summaries were not saved as an object.")
+        valid = sum(isinstance(summaries.get(f.function_id), dict)
+                    and SUMMARY_FIELDS <= summaries[f.function_id].keys() for f in functions)
+        state.summaries_path = path
+    except Exception as exc:
+        valid = 0
+        state.warn(f"Function summary stage unavailable ({type(exc).__name__}); continuing with indexed source evidence.", partial=True)
+    state.summary_coverage = {"mode": "llm", "expected": len(functions), "valid": valid,
+                              "missing": len(functions)-valid}
+    print(f"  Valid summaries: {valid}/{len(functions)}")
+    if valid < len(functions) and state.summaries_path is not None:
+        state.warn(f"{len(functions)-valid} function summaries missing or invalid.", partial=True)
+
+
+def stage_patterns(state):
+    cfg = state.config
+    if cfg.offline:
+        print("  Offline: pattern LLM analysis not requested.")
+        return
+    from .ai import PatternDetector
+    path = cfg.codemap / "pattern_detection.json"
+    try:
+        patterns = PatternDetector().detect(state.analysis, output_path=path)
+        if not path.is_file():
+            raise ValueError("Pattern report was not saved.")
+        state.patterns_path = path
+        for label, values in (("Design patterns", patterns.design_patterns),
+                              ("Anti-patterns", patterns.anti_patterns),
+                              ("Architectural patterns", patterns.architectural_patterns)):
+            print(f"  {label}: {len(values)}")
+    except Exception as exc:
+        state.patterns_path = None
+        state.warn(f"Pattern detection unavailable ({type(exc).__name__}); no pattern findings inferred.", partial=True)
+
+
+def stage_evidence(state):
+    from .ai.architecture_evidence import build_architecture_evidence
+    state.evidence = build_architecture_evidence(
+        state.ingestion, state.analysis, summaries_path=state.summaries_path,
+        patterns_path=state.patterns_path,
+        output_path=state.config.codemap / "architecture_evidence.json")
+
+
+def stage_profile(state):
+    from .ai.system_profiler import build_system_profile
+    state.profile = build_system_profile(state.evidence, output_path=state.config.codemap / "system_profile.json")
+
+
+def stage_component(state):
+    from .ai.component_model import build_component_model
+    state.component = build_component_model(state.evidence, state.profile, offline=state.config.offline,
+                                           output_path=state.config.codemap / "component_model.json")
+    if state.component.get("grouping", {}).get("method") == "deterministic_fallback":
+        state.warn("Component semantic grouping fell back to deterministic grouping.")
+
+
+def stage_workflow(state):
+    from .ai.workflow_model import build_workflow
+    cfg = state.config
+    with output_token_budget(cfg.workflow_max_output_tokens):
+        state.workflow = build_workflow(state.ingestion, state.evidence, state.profile,
+                                        state.component, cfg.codemap, focus=cfg.focus, offline=cfg.offline)
+    if not cfg.offline and state.workflow.get("labeling_status") != "llm_enriched":
+        state.warn("Some workflow labels remain source-derived; AST topology retained.")
+
+
+def stage_dataflow(state):
+    from .ai.dataflow_model import build_dataflow
+    cfg = state.config
+    with output_token_budget(cfg.dataflow_max_output_tokens):
+        state.dataflow = build_dataflow(state.ingestion, state.evidence, state.profile, state.component,
+                                        state.workflow, cfg.codemap, offline=cfg.offline)
+    if state.dataflow.get("method") == "deterministic_fallback":
+        state.warn("Data-flow semantic grouping fell back to deterministic grouping; lineage preserved.")
+
+
+def stage_deployment(state):
+    from .ai.deployment_model import build_deployment_model
+    state.deployment = build_deployment_model(state.ingestion, state.evidence, state.profile,
+                                              state.component, dataflow=state.dataflow,
+                                              output_path=state.config.codemap / "deployment_model.json")
+
+
+def stage_plan(state):
+    from .ai.architecture_view_planner import build_architecture_view_plan
+    state.view_plan = build_architecture_view_plan(
+        state.evidence, state.profile, state.component, state.workflow, state.dataflow,
+        state.deployment, project_name=state.config.project_name, output_dir=state.config.codemap)
+
+
+def render_legacy_structural(state):
+    cfg = state.config
+    rows = []
+    renderer = None
+    eligible = [p for p in state.structural_paths if p not in state.structural_skip and p.is_file()]
+    # Offline must not instantiate the legacy LLM-assisted renderer.
+    requested = not cfg.offline and not cfg.skip_structural_render
+    if requested and eligible:
+        try:
+            from .ai.mmd_renderer import MmdRenderer
+            renderer = MmdRenderer(output_format="png", width=2400)
+        except Exception as exc:
+            state.warn(f"Structural PNG renderer unavailable ({type(exc).__name__}); Mermaid sources retained.", partial=True)
+    for p in state.structural_paths:
+        output = None
+        reason = None
+        if p in state.structural_skip:
+            status = "skipped"
+            reason = "paginated" if p in state.paginated_graphs else "render_budget"
+        elif not p.is_file():
+            status = "failed"
+            reason = "missing_source"
+        elif not requested:
+            status = "skipped"
+            reason = "offline" if cfg.offline else "user_disabled"
+        elif renderer is None:
+            status = "failed"
+            reason = "renderer_unavailable"
+        else:
+            try:
+                status, output = renderer.render_file(p)
+                if status not in {"success", "healed", "failed", "skipped"}:
+                    status = "failed"
+                if status in {"success", "healed"} and (output is None or not Path(output).is_file()):
+                    status = "failed"
+                    output = None
+            except Exception as exc:
+                status = "failed"
+                reason = type(exc).__name__
+        if status == "failed" or (requested and status == "skipped" and reason != "paginated"):
+            state.warn(f"Structural rendering incomplete: {p.name} ({reason or status}).", partial=True)
+        rows.append({"source": p.relative_to(cfg.diagrams).as_posix(), "status": status,
+                     "output": Path(output).name if output and status in {"success", "healed"} else None,
+                     "reason": reason})
+        print(f"  {p.name}: {status}")
+    state.structural_manifest["render_results"] = rows
+    save_json(cfg.diagrams / "structural_manifest.json", state.structural_manifest)
+
+
+def stage_render(state):
+    from .ai.architecture_renderer import render_architecture
+    cfg = state.config
+    # Render the new architecture independently of optional Mermaid output.
+    state.render_manifest = render_architecture(state.view_plan, cfg.architecture,
+                                               custom_icons=cfg.icons_dir, dpi=cfg.dpi, format="both")
+    render_legacy_structural(state)
+
+
+def stage_validate(state):
+    from .ai.architecture_validator import validate_architecture
+    cfg = state.config
+    state.quality = validate_architecture(
+        state.evidence, state.profile, state.component, state.workflow, state.dataflow,
+        state.deployment, state.view_plan, cfg.architecture, output_dir=cfg.codemap)
+    print("  Quality gate:", state.quality["status"])
+    for issue in state.quality["issues"]:
+        print(f"  {issue['severity'].upper()}: {issue['stage']} — {issue['message']}")
+
+
+# Preserve ordering and separate state transitions for subsequent LangGraph work.
+STAGES = (
+    ("ingest", "Ingest", stage_ingest),
+    ("analyze", "Static Analysis", stage_analyze),
+    ("structural", "Structural Diagrams", stage_structural),
+    ("summaries", "Function Summaries", stage_summaries),
+    ("patterns", "Pattern Detection", stage_patterns),
+    ("evidence", "Architecture Evidence", stage_evidence),
+    ("profile", "System Profile", stage_profile),
+    ("component", "Component Model", stage_component),
+    ("workflow", "Workflow Model", stage_workflow),
+    ("dataflow", "Data Flow Model", stage_dataflow),
+    ("deployment", "Deployment Model", stage_deployment),
+    ("plan", "Architecture View Plan", stage_plan),
+    ("render", "Render Diagrams", stage_render),
+    ("validate", "Quality Validation", stage_validate),
+)
+
+
+def outcome(state):
+    if state.quality is None or state.quality["status"] == "failed":
+        return "failed", 1
+    if state.partial_reasons:
+        return "partial", 1
+    warnings = bool(state.warnings) or state.quality["status"] == "passed_with_warnings"
+    if warnings:
+        return "success_with_warnings", 1 if state.config.strict else 0
+    return "success", 0
+
+
+def execute_stage(state, number, key, title, function, *, total):
+    """Execute one stage exactly once, with end-to-end failure diagnostics.
+
+    Used by both execution engines. Exceptions propagate; no hidden stage
+    retries, which could otherwise duplicate API calls or file writes.
+    """
+    if key in state.completed_stages:
+        raise RuntimeError(f"Stage already completed: {key}")
+    state.current_stage = key
+    started = monotonic()
+    section(f"Step {number} / {total} — {title}")
+    status = "failed"
+    try:
+        function(state)
+        state.completed_stages.append(key)
+        status = "completed"
+    except KeyboardInterrupt:
+        status = "interrupted"
+        raise
+    finally:
+        state.stage_trace.append({"stage": key, "status": status,
+                                  "elapsed_seconds": round(monotonic() - started, 3)})
+
+
+def execute_sequential(state):
+    for number, (key, title, function) in enumerate(STAGES, 1):
+        execute_stage(state, number, key, title, function, total=len(STAGES))
+    state.current_stage = None
+
+
+def run_pipeline(config, *, engine="sequential"):
+    """Run the chosen engine and report actual usage after preflight.
+
+    Both engines execute one stage at a time: the LLM rate limiter and scoped
+    completion-budget environment variables are process-wide.
+    """
+    if engine not in {"sequential", "langgraph"}:
+        raise ValueError(f"Unsupported pipeline engine: {engine}")
+    from .ai.llm_runtime import get_usage_stats, reset_usage_stats
+    state = PipelineState(config)
+    started = monotonic()
+    pipeline_status = "failed"
+    exit_code = 1
+    reset_usage_stats()
+    try:
+        print("  Source:", config.source)
+        print("  Output:", config.output_root)
+        print("  Include tests:", config.include_tests)
+        print("  Offline:", config.offline)
+        print("  Engine:", engine)
+        if engine == "langgraph":
+            from .langgraph_pipeline import execute_langgraph
+            execute_langgraph(state)
+        else:
+            execute_sequential(state)
+        pipeline_status, exit_code = outcome(state)
+    except KeyboardInterrupt:
+        pipeline_status, exit_code = "interrupted", 130
+        print("\n  Pipeline interrupted by user.")
+    except Exception as exc:
+        pipeline_status, exit_code = "failed", 1
+        section("Pipeline Failed")
+        print(f"  Stage: {state.current_stage or 'initialization'}")
+        print(f"  Error: {exc}")
+        # Do not persist provider exception text (could contain credentials).
+        state.partial_reasons.append(f"{state.current_stage or 'initialization'}: {type(exc).__name__}")
+    finally:
+        elapsed = round(monotonic() - started, 2)
+        usage = dict(get_usage_stats())
+        usage.update({"pipeline_status": pipeline_status, "elapsed_seconds": elapsed, "engine": engine})
+        run_report = {
+            "schema_version": "1.0", "project_name": config.project_name,
+            "pipeline_status": pipeline_status, "exit_code": exit_code, "engine": engine,
+            "offline": config.offline, "elapsed_seconds": elapsed,
+            "completed_stages": state.completed_stages, "stopped_at_stage": state.current_stage,
+            "stage_trace": state.stage_trace,
+            "quality_status": state.quality["status"] if state.quality else None,
+            "summary_coverage": state.summary_coverage,
+            "planned_summary_calls": state.planned_summary_calls,
+            "oversized_functions": state.oversized_functions,
+            "warnings": state.warnings, "partial_reasons": state.partial_reasons,
+            "view_count": len(state.view_plan["views"]) if state.view_plan else 0,
+            "rendered_architecture_pngs": sum(bool(v.get("files", {}).get("png"))
+                                               for v in (state.render_manifest or {}).get("views", [])),
+            "focal_function_id": (state.workflow or {}).get("focal_function_id"),
+        }
+        save_json(config.codemap / "usage_report.json", usage)
+        save_json(config.codemap / "pipeline_report.json", run_report)
+        section("Pipeline summary")
+        print(f"  Status:                {pipeline_status}")
+        print(f"  Engine:                {engine}")
+        print(f"  Completed stages:      {len(state.completed_stages)}/{len(STAGES)}")
+        print(f"  Architecture PNGs:     {run_report['rendered_architecture_pngs']}/{run_report['view_count']}")
+        print(f"  Quality gate:          {run_report['quality_status'] or 'not reached'}")
+        print(f"  Total time:            {elapsed:.2f}s")
+        for key, label in (("attempted_calls", "LLM attempted calls"), ("successful_calls", "Successful responses"),
+                           ("failed_calls", "Failed calls"), ("input_tokens", "Reported input tokens"),
+                           ("output_tokens", "Reported output tokens"), ("total_tokens", "Reported total tokens"),
+                           ("responses_without_usage", "Unknown usage responses")):
+            print(f"  {label:<23}: {usage.get(key, 'not reported')}")
+        print("  Reports:", config.codemap)
+        print("  Architecture:", config.architecture)
+        print("  Structural diagrams:", config.diagrams)
+    return exit_code
