@@ -22,7 +22,7 @@ from uuid import uuid4
 
 from .architecture_pipeline import PipelineState, STAGES, TEST_IGNORE_PATTERNS
 
-VERSION = "1.0"
+VERSION = "1.1"
 DIRECTORY = ".codemap-checkpoint"
 MANAGED = ("codemap", "diagrams")
 REPORTS = {"codemap/pipeline_report.json", "codemap/usage_report.json",
@@ -31,6 +31,7 @@ PATH_FIELDS = ("summaries_path", "patterns_path")
 COLLECTION_FIELDS = ("structural_paths", "paginated_graphs", "structural_skip")
 VALUE_FIELDS = (
     "planned_summary_calls", "oversized_functions", "summary_coverage",
+    "language_coverage", "code_model_fingerprint",
     "structural_manifest", "evidence", "profile", "component", "workflow",
     "dataflow", "deployment", "view_plan", "render_manifest", "quality",
     "completed_stages", "stage_trace", "warnings", "partial_reasons",
@@ -353,8 +354,8 @@ class CheckpointStore:
 
     def restore(self):
         from .ingest import CodeIngestor
-        from .analyzers import CodeAnalyzer
-        from .ai.architecture_views import SourceIndex
+        from .analyzers.language_registry import build_project_model
+        from .analyzers.python_adapter import prepare_python_analysis
         document = self._read()
         state = restore_state(self.config, document["state"])
         self.identity = document["source"]
@@ -377,9 +378,11 @@ class CheckpointStore:
             if "analyze" in state.completed_stages:
                 # Rehydrate AST-backed objects without repeating the analysis
                 # stage's artifact writes or any provider operation.
-                state.analysis = CodeAnalyzer().analyze(ingestion)
-                if not state.analysis.modules or not SourceIndex(ingestion).functions:
-                    raise ValueError("Unable to reconstruct checkpointed static analysis")
+                project = build_project_model(ingestion)
+                if (project.fingerprint() != state.code_model_fingerprint or
+                        project.coverage != state.language_coverage):
+                    raise ValueError("Language model changed since the committed analysis; resume refused")
+                state.analysis = prepare_python_analysis(ingestion, project, focus=self.config.focus)
         elif self.identity is not None:
             raise ValueError("Checkpoint source exists without completed ingestion")
         # Validate all blobs and reconstruct original output files only after

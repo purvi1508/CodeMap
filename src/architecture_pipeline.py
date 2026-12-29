@@ -94,6 +94,8 @@ class PipelineState:
     config: PipelineConfig
     ingestion: Any = None
     analysis: Any = None
+    language_coverage: dict = field(default_factory=dict)
+    code_model_fingerprint: str | None = None
     summaries_path: Path | None = None
     patterns_path: Path | None = None
     planned_summary_calls: int = 0
@@ -152,17 +154,37 @@ def stage_ingest(state):
 
 
 def stage_analyze(state):
-    from .analyzers import CodeAnalyzer
-    result = state.analysis = CodeAnalyzer().analyze(state.ingestion)
-    if not result.modules:
-        raise RuntimeError("No supported Python source modules were discovered.")
+    from .analyzers.language_registry import build_project_model
+    from .analyzers.python_adapter import prepare_python_analysis
+
+    # Build and save the neutral model before any paid stages. In a non-Python
+    # repository the inventory still exists, but the current Python-only
+    # architecture pipeline fails early with an actionable error.
+    project = build_project_model(state.ingestion)
+    state.language_coverage = project.coverage
+    state.code_model_fingerprint = project.fingerprint()
+    save_json(state.config.codemap / "code_model.json", project.to_dict())
+    for language, info in state.language_coverage["languages"].items():
+        print(f"  {language:<14}: {info['parsed_files']}/{info['detected_files']} files parsed")
+    unsupported = [language for language, info in state.language_coverage["languages"].items()
+                   if not info["adapter_registered"]]
+    non_python = [language for language in state.language_coverage["languages"] if language != "python"]
+    if non_python:
+        detail = (" No static adapters registered for: " + ", ".join(unsupported) + ".") if unsupported else ""
+        state.warn("Detected non-Python languages: " + ", ".join(non_python) +
+                   ". Architecture covers Python only." + detail + " See code_model.json for coverage.")
+    omitted = [f for f in project.files if f.status in {"parse_error", "not_indexed", "unavailable_source"}]
+    if omitted:
+        state.warn(f"{len(omitted)} supported source file(s) could not be indexed; see code_model.json.")
+    result = state.analysis = prepare_python_analysis(state.ingestion, project, focus=state.config.focus)
     for name, values in (
         ("Modules", result.modules), ("Classes", result.all_classes),
         ("Functions", result.all_functions), ("Dependencies", result.dependencies),
         ("Call edges", result.call_graph),
     ):
         print(f"  {name:<14}: {len(values)}")
-    # Keep the original function inventory schema and canonical IDs.
+    # Maintain the original structural and summary APIs; the normalized
+    # inventory has its own schema and is a parallel source-backed artifact.
     functions = []
     for f in result.all_functions:
         functions.append({
@@ -179,14 +201,6 @@ def stage_analyze(state):
         "function_count": len(functions), "function_names": [f["name"] for f in functions],
         "functions": functions,
     })
-    # Check the current AST-based workflow supports this repo and requested
-    # operation BEFORE paid calls, rather than failing at the end of a run.
-    from .ai.architecture_views import SourceIndex
-    index = SourceIndex(state.ingestion)
-    if not index.functions:
-        raise ValueError("No supported Python functions/methods found for workflow analysis.")
-    if state.config.focus:
-        index.select_focus(state.config.focus)
 
 
 def stage_structural(state):
@@ -583,6 +597,9 @@ def _run_pipeline(config, *, engine, state, checkpoint_store=None):
             "render_recovery_attempts": state.render_recovery_attempts,
             "quality_status": state.quality["status"] if state.quality else None,
             "summary_coverage": state.summary_coverage,
+            "language_coverage": state.language_coverage,
+            "code_model_fingerprint": state.code_model_fingerprint,
+            "architecture_language_scope": ["python"],
             "planned_summary_calls": state.planned_summary_calls,
             "oversized_functions": state.oversized_functions,
             "warnings": state.warnings, "partial_reasons": state.partial_reasons,
