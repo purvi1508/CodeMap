@@ -99,6 +99,7 @@ def fingerprint(config):
         "LLM_SUMMARY_WORKERS", "LLM_SUMMARY_TOKENS_PER_FUNCTION",
         "LLM_SUMMARY_MAX_RECOVERY_CALLS", "LLM_COMPONENT_MAX_CALLS",
         "LLM_PATTERN_MAX_CANDIDATES", "LLM_PATTERN_MAX_CALLS",
+        "CODEMAP_HIERARCHY_RENDER_LIMIT",
     )}
     # Resume only with the same implementation, not after modifying pipeline
     # code or changing Python AST behavior across Python releases.

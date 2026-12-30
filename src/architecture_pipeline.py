@@ -510,6 +510,12 @@ def stage_plan(state):
     state.view_plan = build_architecture_view_plan(
         state.evidence, state.profile, state.component, state.workflow, state.dataflow,
         state.deployment, project_name=state.config.project_name, output_dir=state.config.codemap)
+    from .ai.hierarchy_views import build_hierarchy
+    hierarchy = build_hierarchy(
+        state.evidence, state.profile, state.component,
+        project_name=state.config.project_name, focus=state.workflow.get("focal_function_id"))
+    save_json(state.config.codemap / "architecture_hierarchy" / "hierarchy_view_plan.json", hierarchy)
+    print(f"  Hierarchical drilldown: {hierarchy['coverage']['planned_pages']} planned pages")
 
 
 def render_legacy_structural(state):
@@ -576,6 +582,17 @@ def stage_render(state):
     # Render the new architecture independently of optional Mermaid output.
     state.render_manifest = render_architecture(state.view_plan, cfg.architecture,
                                                custom_icons=cfg.icons_dir, dpi=cfg.dpi, format="both")
+    from .ai.hierarchy_views import render_hierarchy, read_json, DEFAULT_RENDER_LIMIT
+    hierarchy_root = cfg.codemap / "architecture_hierarchy"
+    try:
+        report = render_hierarchy(
+            read_json(hierarchy_root / "hierarchy_view_plan.json"), hierarchy_root,
+            limit=int(os.getenv("CODEMAP_HIERARCHY_RENDER_LIMIT", str(DEFAULT_RENDER_LIMIT))),
+            dpi=cfg.dpi, custom_icons=cfg.icons_dir)
+        if report["status"] in {"failed", "passed_with_warnings"}:
+            state.warn("Supplemental hierarchy rendering has quality issues; inspect its report.", partial=True)
+    except (OSError, ValueError, RuntimeError) as exc:
+        state.warn(f"Supplemental hierarchy rendering failed ({type(exc).__name__}); plan retained.", partial=True)
     render_legacy_structural(state)
 
 
@@ -585,6 +602,13 @@ def stage_validate(state):
     state.quality = validate_architecture(
         state.evidence, state.profile, state.component, state.workflow, state.dataflow,
         state.deployment, state.view_plan, cfg.architecture, output_dir=cfg.codemap)
+    from .ai.hierarchy_views import build_hierarchy, read_json
+    hierarchy_root = cfg.codemap / "architecture_hierarchy"
+    saved = read_json(hierarchy_root / "hierarchy_view_plan.json")
+    expected = build_hierarchy(state.evidence, state.profile, state.component,
+                               project_name=cfg.project_name, focus=state.workflow.get("focal_function_id"))
+    if saved != expected:
+        raise ValueError("Persisted hierarchy plan differs from source evidence")
     print("  Quality gate:", state.quality["status"])
     for issue in state.quality["issues"]:
         print(f"  {issue['severity'].upper()}: {issue['stage']} — {issue['message']}")
