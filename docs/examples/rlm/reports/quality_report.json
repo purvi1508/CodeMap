@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Recursive Language Models",
+  "status": "passed",
+  "evidence_snapshot": {
+    "ingested_file_digest": "8c776066661a4a47e7f474ba31c3efdc7fc74e75f91dd037ae0aed7ae219fcf7",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "render_artifacts_checked": true,
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "checks": 9,
+    "passed_checks": 9
+  },
+  "checks": [
+    {
+      "check": "snapshot_consistency",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "source_evidence",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "system_profile",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "component_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "workflow_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "dataflow_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "deployment_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "view_plan",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "render_artifacts",
+      "status": "passed",
+      "issue_count": 0
+    }
+  ],
+  "metrics": {
+    "framework_entry_points": {
+      "declarations": 32,
+      "by_kind": {
+        "main_guard": 32
+      },
+      "resolved_handler_declarations": 20,
+      "unique_resolved_functions": 20,
+      "unresolved_handler_candidates": 0,
+      "include_declarations": 0,
+      "bootstrap_declarations": 0,
+      "ui_module_declarations": 0,
+      "runtime_verified": false,
+      "status": "passed",
+      "declarations_checked": 0
+    },
+    "source_evidence": {
+      "indexed_files": 318,
+      "modules": 41,
+      "functions": 323,
+      "classes": 41,
+      "lexical_calls": 3178,
+      "resolved_internal_calls": 423,
+      "other_or_unresolved_calls": 2755
+    },
+    "system_profile": {
+      "observed_technologies": 9,
+      "system_type": "CLI application"
+    },
+    "component_model": {
+      "indexed_modules": 41,
+      "owned_modules": 41,
+      "logical_components": 23,
+      "expected_relationships": 2,
+      "actual_relationships": 2,
+      "matched_relationship_pairs": 2,
+      "technology_import_relationships": 52
+    },
+    "workflow_model": {
+      "nodes": 3,
+      "edges": 2,
+      "reachable_nodes": 3,
+      "unexpanded_regions": 0
+    },
+    "dataflow_model": {
+      "data_items": 6,
+      "detailed_relationships": 5,
+      "grouped_nodes": 3,
+      "overview_relationships": 2,
+      "expected_overview_relationships": 2,
+      "source_anchors": 5,
+      "anchors_linked_to_workflow": 5
+    },
+    "deployment_model": {
+      "status": "not_established",
+      "declared_resources": 0,
+      "build_recipes": 0,
+      "network_declarations": 0,
+      "relationships": 0
+    },
+    "view_plan": {
+      "views": 5,
+      "total_nodes": 67,
+      "total_relationships": 34,
+      "overview_views": 3
+    },
+    "render_artifacts": {
+      "planned_views": 5,
+      "manifest_views": 5,
+      "verified_view_artifact_sets": 5,
+      "portable_svgs": 5,
+      "verified_pngs": 5,
+      "budget_skipped_views": 0
+    }
+  },
+  "issues": [],
+  "verified_artifacts": [
+    {
+      "view_id": "system_context",
+      "kind": "svg",
+      "file": "system_context.svg",
+      "size_bytes": 198118,
+      "sha256": "23d8833b92d07d42a247f99254aa2ba26b5d96afa5132e8302f71bce6a9587d8"
+    },
+    {
+      "view_id": "system_context",
+      "kind": "dot",
+      "file": "system_context.dot",
+      "size_bytes": 27889,
+      "sha256": "60653ac56162e6cab5e8d296aa609bd5bd1486c11c0436a89db54a42ec0a0594"
+    },
+    {
+      "view_id": "system_context",
+      "kind": "png",
+      "file": "system_context.png",
+      "size_bytes": 834634,
+      "sha256": "08606466718e07ce330405e2b1e4fa320eaac2f2c3df2b2a9b04471af856fb18"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "svg",
+      "file": "application_architecture.svg",
+      "size_bytes": 407858,
+      "sha256": "3495404a68ff6d44a37bf81fe92dcd5151c05da46badd6cbffd0309c8d09a3ac"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "dot",
+      "file": "application_architecture.dot",
+      "size_bytes": 31702,
+      "sha256": "5dac6f9693ec44a5f780c1c73d58c7cf6594e47790f867750b2c7af0c6ccd8aa"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "png",
+      "file": "application_architecture.png",
+      "size_bytes": 688041,
+      "sha256": "e2c16994475cb8106428973fc6a7f9e09876c65476d3d42ade7791bce458fbee"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "svg",
+      "file": "data_flow.svg",
+      "size_bytes": 22287,
+      "sha256": "101dc780ee5230fe9d7200e6c77d7f687d4ac6ca213406a929d2d09c5ca49fcb"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "dot",
+      "file": "data_flow.dot",
+      "size_bytes": 4240,
+      "sha256": "1dfba4992644b33e4d928e017663933a6368da373df6a2cba169a2d667d5b82d"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "png",
+      "file": "data_flow.png",
+      "size_bytes": 76472,
+      "sha256": "8ea08453865ec65ce447fa6420e26fde4d56555db6282cc9c422e0a64fb017b9"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "svg",
+      "file": "workflow_detail.svg",
+      "size_bytes": 19401,
+      "sha256": "7f4a2b6c1b002dce6598bc0dbf85e2732ed30cfac0cb37d7e01fc4a7b3049421"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "dot",
+      "file": "workflow_detail.dot",
+      "size_bytes": 3147,
+      "sha256": "b7ce256137383ebdf621f2ff2ad287fb47d3606a59dce9085e4e833f487b2bb0"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "png",
+      "file": "workflow_detail.png",
+      "size_bytes": 51545,
+      "sha256": "e4e9984235ae402acf5a5ff645575e7f0fbe52dd1deaf52fa5f081dfad3171b1"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "svg",
+      "file": "technology_stack.svg",
+      "size_bytes": 65266,
+      "sha256": "b33d4b5e6765f1b416e306b405e8f4b679327d2cd1971713eae2d02f6060f100"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "dot",
+      "file": "technology_stack.dot",
+      "size_bytes": 9220,
+      "sha256": "2ba7c17ac4df9bc86e094a8659d34739b62f9ed2633ef52fb481828691682f78"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "png",
+      "file": "technology_stack.png",
+      "size_bytes": 88946,
+      "sha256": "8c3e965a9121516e6bbe0b6efea9ca5bd8aa417c133fcc7c08328f3f39a93bf6"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.json",
+      "size_bytes": 429123,
+      "sha256": "1f6678392852a1dac3dcbce9806b50eea80e319cdd1820b71fb25787da5397e1"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.md",
+      "size_bytes": 37378,
+      "sha256": "f774b56c07199750b3006dccebd6818bbcdc72c23077dab46ec353b35fac5ab7"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "render_manifest.json",
+      "size_bytes": 5619,
+      "sha256": "482ecef63ae13561fd70c80fc238f9fbd2ae8ecd85318c1a12d2de2fea5c1dbf"
+    }
+  ],
+  "limitations": [
+    "Validation is relative to the saved source evidence and analysis models, not an execution trace.",
+    "No repository is re-ingested; snapshot equality checks consistency between documents, not the current remote commit.",
+    "Natural-language summaries, component roles, semantic groups, pattern findings, and security recommendations are not independently proven.",
+    "Workflow and lineage are checked structurally against their saved evidence; Python AST and runtime behavior are not reconstructed by this gate.",
+    "Deployment declarations are checked against indexed filenames and supported relationship types; actual infrastructure and manifest interpretation are not independently verified.",
+    "PNG dimensions, decoding and manifest consistency are checked. Pixel equivalence to SVG and aesthetic quality are not proven.",
+    "SVG graph identities, visible node titles, visible edge labels, endpoints, boundaries and embedded icons are checked; full semantic correctness is not established."
+  ]
+}

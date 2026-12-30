@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "model_sha256": "ba6e5f30eb7f45437e52edf73c5a99dffd628f961d7f4510baed5280a686d9e6",
+  "coverage": {
+    "indexed_components": 23,
+    "declared_resources": 0,
+    "build_recipes": 0,
+    "topology_nodes": 23,
+    "relationship_candidates": 0,
+    "relationships_by_kind": {},
+    "launch_candidates": 0,
+    "matched_launches": 0,
+    "environment_declarations": 0,
+    "source_environment_accesses": 3,
+    "environment_matches": 0,
+    "gaps": {},
+    "parse_warnings": 0,
+    "journeys_with_launch_associations": 0
+  },
+  "checks": [
+    "snapshot_identity",
+    "deterministic_infrastructure_reconstruction",
+    "typed_relationship_endpoints",
+    "output_reconstruction"
+  ],
+  "additional_llm_requests": 0
+}

@@ -1,0 +1,43 @@
+{
+  "status": "passed_with_warnings",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "additional_llm_requests": 0,
+  "model_sha256": "5623c3ab06100271264805780ab8e41c18c210ce380659a66dff6fee1a80e7e6",
+  "html_sha256": "4d645fff9fba63fa6a69d8ae5134497e3df021ddef7a23abfe5b3067d58cc646",
+  "coverage": {
+    "components": 23,
+    "modules": 41,
+    "functions": 323,
+    "classes": 41,
+    "graph_nodes": 4109,
+    "graph_edges": 4917,
+    "component_relationships": 4,
+    "operations": 6,
+    "operation_candidates": 146,
+    "entry_declarations": 32,
+    "resolved_call_candidates": 494,
+    "remaining_unresolved": 2684,
+    "data_dependencies": 6133,
+    "effects": 201,
+    "semantic_sections": 9,
+    "evidence_records": 263
+  },
+  "upstream_statuses": {
+    "graph": "passed",
+    "resolution": "passed",
+    "journeys": "passed",
+    "dataflow": "passed",
+    "effects": "passed",
+    "infrastructure": "passed",
+    "semantic": "passed_with_warnings"
+  },
+  "checks": [
+    "upstream_reconstruction",
+    "typed_endpoints",
+    "aggregate_membership",
+    "path_continuity",
+    "citation_membership",
+    "deterministic_display_reconstruction"
+  ]
+}

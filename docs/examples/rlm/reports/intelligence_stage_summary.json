@@ -1,0 +1,69 @@
+{
+  "status": "passed_with_warnings",
+  "config": {
+    "catalog_limit": 12,
+    "focus": [
+      "src/rlm/core.py::RLM.acomplete"
+    ],
+    "include_tests": false,
+    "live": true,
+    "max_functions": 80,
+    "max_hops": 6,
+    "max_requests": 9,
+    "operation_limit": 6,
+    "project_name": "Recursive Language Models"
+  },
+  "completed": [
+    {
+      "stage": "baseline",
+      "quality": "passed",
+      "seconds": 0.672
+    },
+    {
+      "stage": "knowledge",
+      "quality": "passed",
+      "seconds": 3.542
+    },
+    {
+      "stage": "resolution",
+      "quality": "passed",
+      "seconds": 4.827
+    },
+    {
+      "stage": "journeys",
+      "quality": "passed",
+      "seconds": 5.656
+    },
+    {
+      "stage": "dataflow",
+      "quality": "passed",
+      "seconds": 8.113
+    },
+    {
+      "stage": "effects",
+      "quality": "passed",
+      "seconds": 9.178
+    },
+    {
+      "stage": "infrastructure",
+      "quality": "passed",
+      "seconds": 9.237
+    },
+    {
+      "stage": "semantic",
+      "quality": "passed_with_warnings",
+      "seconds": 493.103
+    },
+    {
+      "stage": "explorer",
+      "quality": "passed_with_warnings",
+      "seconds": 12.177
+    },
+    {
+      "stage": "studio",
+      "quality": "passed",
+      "seconds": 3.939
+    }
+  ],
+  "note": "Extract of original manifest; local paths and artifact inventories omitted. Not a resumable checkpoint."
+}

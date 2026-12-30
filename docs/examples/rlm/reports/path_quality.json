@@ -1,0 +1,23 @@
+{
+  "additional_llm_requests": 0,
+  "call_witnesses": 28,
+  "cfg_functions": 103,
+  "cfg_nodes": 869,
+  "checks": [
+    "explorer_digest_and_links",
+    "operation_scope",
+    "call_and_data_witness_continuity",
+    "effect_input_anchor",
+    "cfg_endpoint_and_call_anchor_membership",
+    "deterministic_html"
+  ],
+  "data_witnesses": 48,
+  "effect_witnesses": 25,
+  "html_sha256": "c33d34ebd40ee41dde8af5a3d48858f74e4e465eac9e94dfd715217b52b45e4e",
+  "model_sha256": "55a882acc843e324f3fb9e07ca9f5aa8d12ccc1612a85c1db6acee5804fd6f73",
+  "operations": 6,
+  "runtime_verified": false,
+  "schema_version": "2.17",
+  "semantic_claims_verified": false,
+  "status": "passed"
+}

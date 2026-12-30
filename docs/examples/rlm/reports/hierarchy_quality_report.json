@@ -1,0 +1,328 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Recursive Language Models",
+  "status": "passed",
+  "evidence_snapshot": {
+    "ingested_file_digest": "8c776066661a4a47e7f474ba31c3efdc7fc74e75f91dd037ae0aed7ae219fcf7",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "render_artifacts_checked": true,
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "checks": 1,
+    "passed_checks": 1
+  },
+  "checks": [
+    {
+      "check": "render_artifacts",
+      "status": "passed",
+      "issue_count": 0
+    }
+  ],
+  "metrics": {
+    "render_artifacts": {
+      "planned_views": 11,
+      "manifest_views": 11,
+      "verified_view_artifact_sets": 11,
+      "portable_svgs": 11,
+      "verified_pngs": 11,
+      "budget_skipped_views": 0
+    }
+  },
+  "issues": [],
+  "verified_artifacts": [
+    {
+      "view_id": "project_components_0001",
+      "kind": "svg",
+      "file": "project_components_0001.svg",
+      "size_bytes": 64117,
+      "sha256": "9b0b9c9b0d3230142ac117c9eb9492f2a4b36a67e79ae5523e43a680aaf5520d"
+    },
+    {
+      "view_id": "project_components_0001",
+      "kind": "dot",
+      "file": "project_components_0001.dot",
+      "size_bytes": 5635,
+      "sha256": "9e7aa7665f066cd521607ab93089c9a4dd9281df68ea2a0a806b3e99951a40d6"
+    },
+    {
+      "view_id": "project_components_0001",
+      "kind": "png",
+      "file": "project_components_0001.png",
+      "size_bytes": 120729,
+      "sha256": "ae9dad5179fc81ba4086270852a6de6be8b633d9797d0502e9646aa3c9690c78"
+    },
+    {
+      "view_id": "focal_calls_0001",
+      "kind": "svg",
+      "file": "focal_calls_0001.svg",
+      "size_bytes": 20969,
+      "sha256": "a478c127b742976dd0932507539cbda37d1f6996234c8855e76661fc46307fa1"
+    },
+    {
+      "view_id": "focal_calls_0001",
+      "kind": "dot",
+      "file": "focal_calls_0001.dot",
+      "size_bytes": 3532,
+      "sha256": "3940c50bd8a9fe17620154f6f89cebe38526ddccee5c6237f1ccd65b22ee2073"
+    },
+    {
+      "view_id": "focal_calls_0001",
+      "kind": "png",
+      "file": "focal_calls_0001.png",
+      "size_bytes": 66257,
+      "sha256": "c27f6899c1b861a227380339f6dc7c1845bbea8a7ac1b3710094a7d76282355e"
+    },
+    {
+      "view_id": "caaada50e1c9a832b_modules_0001",
+      "kind": "svg",
+      "file": "caaada50e1c9a832b_modules_0001.svg",
+      "size_bytes": 103934,
+      "sha256": "946bcacfd47428d881b60c73b87063f37dd2b3b2197f849f7b691c873d4b8e7a"
+    },
+    {
+      "view_id": "caaada50e1c9a832b_modules_0001",
+      "kind": "dot",
+      "file": "caaada50e1c9a832b_modules_0001.dot",
+      "size_bytes": 16037,
+      "sha256": "adf7a89abbd64e7c10fe27bdfc65d06e977cb5909d87ac19dfe7f6f15c896847"
+    },
+    {
+      "view_id": "caaada50e1c9a832b_modules_0001",
+      "kind": "png",
+      "file": "caaada50e1c9a832b_modules_0001.png",
+      "size_bytes": 482463,
+      "sha256": "379e4493aefce3c460ce17cb5b3845b28bfc13a7e1b92448557593b54d3270f4"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_packages_0001",
+      "kind": "svg",
+      "file": "c5d3b841dab33322f_packages_0001.svg",
+      "size_bytes": 13526,
+      "sha256": "c7912a33bba0934586c219861003a2cbaf9b2bf086fa05c692bd2e186c4664ad"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_packages_0001",
+      "kind": "dot",
+      "file": "c5d3b841dab33322f_packages_0001.dot",
+      "size_bytes": 2718,
+      "sha256": "f35e9432966257197635485b860db99c1b5415afdd330d425aab414e5e2b41ab"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_packages_0001",
+      "kind": "png",
+      "file": "c5d3b841dab33322f_packages_0001.png",
+      "size_bytes": 62240,
+      "sha256": "7a2a05122b0ef473aca00be93ffd770af1b46b161c3aa4ff436940e9cfbb6c7e"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_modules_0001",
+      "kind": "svg",
+      "file": "c5d3b841dab33322f_modules_0001.svg",
+      "size_bytes": 13637,
+      "sha256": "f9a312c45dd77e8ed0e96d7bba3277a14a92462827d0c4ce332d06b6795b3c53"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_modules_0001",
+      "kind": "dot",
+      "file": "c5d3b841dab33322f_modules_0001.dot",
+      "size_bytes": 2708,
+      "sha256": "b97f7dc714596ac4b3805cce353ce386846c986e92f86323e1a41a83b0320eaa"
+    },
+    {
+      "view_id": "c5d3b841dab33322f_modules_0001",
+      "kind": "png",
+      "file": "c5d3b841dab33322f_modules_0001.png",
+      "size_bytes": 63110,
+      "sha256": "f968761af20b56f35066dc21fa4de6db170d682feb0566a91e603d7181a654ad"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_packages_0001",
+      "kind": "svg",
+      "file": "c68bc9758a94c7917_packages_0001.svg",
+      "size_bytes": 19574,
+      "sha256": "1aeae682f3ba584ea4c779a3f0f8b8f5e855ce2cfca713f97abc33f132592432"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_packages_0001",
+      "kind": "dot",
+      "file": "c68bc9758a94c7917_packages_0001.dot",
+      "size_bytes": 3665,
+      "sha256": "706f9ed44a9a740077ad809390d6f805227589103840ddf2b4631fedf0d62c20"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_packages_0001",
+      "kind": "png",
+      "file": "c68bc9758a94c7917_packages_0001.png",
+      "size_bytes": 77823,
+      "sha256": "b442929f33d8a4f4bd4bd5d6fb4e9ec744e57530d4a8caa273acec010d7a321b"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_modules_0001",
+      "kind": "svg",
+      "file": "c68bc9758a94c7917_modules_0001.svg",
+      "size_bytes": 34771,
+      "sha256": "1c611e258341a5aa2cb038d1333b0563eb6913a8d3f0af37562db0c0261a0d71"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_modules_0001",
+      "kind": "dot",
+      "file": "c68bc9758a94c7917_modules_0001.dot",
+      "size_bytes": 6180,
+      "sha256": "ef9ed48d317934f02f52fc24accd053898915b4b1623cb2f0f76fe5a6dd12215"
+    },
+    {
+      "view_id": "c68bc9758a94c7917_modules_0001",
+      "kind": "png",
+      "file": "c68bc9758a94c7917_modules_0001.png",
+      "size_bytes": 125081,
+      "sha256": "b5d9fa453d2055640d4690678887cb301b92d857e469c4b69b635cc9138fca2c"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_packages_0001",
+      "kind": "svg",
+      "file": "ccb377cf5381c9df6_packages_0001.svg",
+      "size_bytes": 13601,
+      "sha256": "6f7d0854952d82b1a7c1f5a9381ac5cc3d0375adf1cc015ffb13faad4adc482b"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_packages_0001",
+      "kind": "dot",
+      "file": "ccb377cf5381c9df6_packages_0001.dot",
+      "size_bytes": 2801,
+      "sha256": "7bab4afa0b11d36d31acd5f4163d59c23457e4d0809e20648ae005bcf994c3fa"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_packages_0001",
+      "kind": "png",
+      "file": "ccb377cf5381c9df6_packages_0001.png",
+      "size_bytes": 61247,
+      "sha256": "46416ad8ed47f2459f857f7a897f05f201b4d5b7466453537d0ba284f77b030f"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_modules_0001",
+      "kind": "svg",
+      "file": "ccb377cf5381c9df6_modules_0001.svg",
+      "size_bytes": 13763,
+      "sha256": "0d3e2f4bf0cde0aee65bbaea29e6e3244473df71fa39632df7dfc768143cc6b7"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_modules_0001",
+      "kind": "dot",
+      "file": "ccb377cf5381c9df6_modules_0001.dot",
+      "size_bytes": 2688,
+      "sha256": "2f2c348119cf1fceeb4e16bd1af6f3c23386e5ef0ee1e84a2283cf77da4782b1"
+    },
+    {
+      "view_id": "ccb377cf5381c9df6_modules_0001",
+      "kind": "png",
+      "file": "ccb377cf5381c9df6_modules_0001.png",
+      "size_bytes": 61887,
+      "sha256": "c90f3b045a4b9a0240650382b7154b2aa49590aae43cb6f2102f02a6025d818f"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_packages_0001",
+      "kind": "svg",
+      "file": "c70bd6e277eb20add_packages_0001.svg",
+      "size_bytes": 13565,
+      "sha256": "9fb9544209b81989fc2d5db77ee8b3082847c7c8a6ce538d7840dd183f77224d"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_packages_0001",
+      "kind": "dot",
+      "file": "c70bd6e277eb20add_packages_0001.dot",
+      "size_bytes": 2928,
+      "sha256": "265b6defad463db02d3fed4b3cc1a04a3e49b63c906c9ca0eb2e60c2353945bc"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_packages_0001",
+      "kind": "png",
+      "file": "c70bd6e277eb20add_packages_0001.png",
+      "size_bytes": 46596,
+      "sha256": "82a9f735acb5e1ebcd9311d27d2332628c57f7bf85470d99b4d1569151e6c35b"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_modules_0001",
+      "kind": "svg",
+      "file": "c70bd6e277eb20add_modules_0001.svg",
+      "size_bytes": 14210,
+      "sha256": "2aac58abd64c35f2761e50c388c8391442bf893375cb05a5ab54b1134b6a4946"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_modules_0001",
+      "kind": "dot",
+      "file": "c70bd6e277eb20add_modules_0001.dot",
+      "size_bytes": 2974,
+      "sha256": "b55f91c1fdd302daa444bc3ec4fd35e42d6f6c623e15682328c8c21056f136fc"
+    },
+    {
+      "view_id": "c70bd6e277eb20add_modules_0001",
+      "kind": "png",
+      "file": "c70bd6e277eb20add_modules_0001.png",
+      "size_bytes": 53229,
+      "sha256": "f957a4fb822d5adf5cd25b279873f411217f412df3ed07932b494394a982626b"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.json",
+      "size_bytes": 238649,
+      "sha256": "97c7187b2caa3bac97d4cf21687605d846df18a5454e8b2844b28dc9d553925b"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.md",
+      "size_bytes": 22758,
+      "sha256": "44ac8a5299c2c2cee5bfc51824b8cb9336fc6c92710bab92f5bdf95045c3ee52"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "render_manifest.json",
+      "size_bytes": 9296,
+      "sha256": "72d9e150c95551beb734c23154e13ce5f2024669d6f93611ad5dda7e883324c1"
+    }
+  ],
+  "limitations": [
+    "Validation is relative to the saved source evidence and analysis models, not an execution trace.",
+    "No repository is re-ingested; snapshot equality checks consistency between documents, not the current remote commit.",
+    "Natural-language summaries, component roles, semantic groups, pattern findings, and security recommendations are not independently proven.",
+    "Workflow and lineage are checked structurally against their saved evidence; Python AST and runtime behavior are not reconstructed by this gate.",
+    "Deployment declarations are checked against indexed filenames and supported relationship types; actual infrastructure and manifest interpretation are not independently verified.",
+    "PNG dimensions, decoding and manifest consistency are checked. Pixel equivalence to SVG and aesthetic quality are not proven.",
+    "SVG graph identities, visible node titles, visible edge labels, endpoints, boundaries and embedded icons are checked; full semantic correctness is not established."
+  ],
+  "hierarchy_coverage": {
+    "components": 23,
+    "modules": 41,
+    "planned_pages": 71,
+    "resolved_call_sites": 423,
+    "resolved_imports": 78,
+    "entry_declarations": 32,
+    "unassigned_entry_declarations": 0,
+    "focal_resolved_call_sites": 2,
+    "focal_unresolved_call_sites": 0
+  },
+  "selection": {
+    "selected": [
+      "project_components_0001",
+      "focal_calls_0001",
+      "caaada50e1c9a832b_modules_0001",
+      "c5d3b841dab33322f_packages_0001",
+      "c68bc9758a94c7917_packages_0001",
+      "ccb377cf5381c9df6_packages_0001",
+      "c70bd6e277eb20add_packages_0001",
+      "c5d3b841dab33322f_modules_0001",
+      "c68bc9758a94c7917_modules_0001",
+      "ccb377cf5381c9df6_modules_0001",
+      "c70bd6e277eb20add_modules_0001"
+    ],
+    "planned_pages": 71,
+    "plan_only": false
+  }
+}

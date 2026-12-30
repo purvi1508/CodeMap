@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "model_sha256": "8e97838faef4e884328df84da081f7d6a7262fcd85dde57dd4d9e430f8fcecff",
+  "html_sha256": "81623779167806aa23683954bdf29cc24936878820309010230661fd300e867f",
+  "operations": 6,
+  "data_witnesses": 48,
+  "effect_witnesses": 25,
+  "call_witnesses": 28,
+  "additional_llm_requests": 0,
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "checks": [
+    "explorer_digest",
+    "operation_scope",
+    "witness_continuity",
+    "effect_input_anchor",
+    "deterministic_projection",
+    "html_integrity"
+  ]
+}
