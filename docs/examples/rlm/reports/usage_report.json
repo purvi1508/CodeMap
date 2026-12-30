@@ -1,0 +1,12 @@
+{
+  "attempted_calls": 35,
+  "successful_calls": 35,
+  "failed_calls": 0,
+  "input_tokens": 77101,
+  "output_tokens": 37451,
+  "total_tokens": 114552,
+  "responses_without_usage": 0,
+  "pipeline_status": "partial",
+  "elapsed_seconds": 1579.15,
+  "engine": "langgraph"
+}

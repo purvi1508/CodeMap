@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "coverage": {
+    "journeys": 6,
+    "unique_functions": 90,
+    "unique_resolved_call_sites": 149,
+    "unique_boundary_sites": 736,
+    "deferred_roots": 7
+  },
+  "journey_model_sha256": "2299566f594b8e80d604e8cd4e2e1a5d6c11db6e0cb902934d2416465b35b1a5",
+  "checks": [
+    "source_fingerprint",
+    "catalog_identity",
+    "bounded_reachability",
+    "local_cfg_reconstruction",
+    "call_site_and_boundary_accounting",
+    "deterministic_reconstruction"
+  ],
+  "graphviz_rendered": false
+}

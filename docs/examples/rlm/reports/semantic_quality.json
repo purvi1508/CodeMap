@@ -1,0 +1,30 @@
+{
+  "status": "passed_with_warnings",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "report_sha256": "eeaecc0e2e878122d71660a8b907c6fd6a27877f69ce0120e195dc1fba9137b8",
+  "coverage": {
+    "sections": 9,
+    "operations": 6,
+    "evidence_records": 263,
+    "citation_validated_sections": 8,
+    "deterministic_only_sections": 1,
+    "claims": 29,
+    "section_statuses": {
+      "citation_validated": 8,
+      "fallback": 1
+    },
+    "requests_attempted": 9,
+    "max_requests": 9,
+    "planned_input_tokens": 19351,
+    "attempted_input_tokens_estimate": 19351
+  },
+  "checks": [
+    "upstream_source_reconstruction",
+    "evidence_catalog_reconstruction",
+    "prompt_selection_reconstruction",
+    "request_budget_accounting",
+    "citation_membership_and_response_schema"
+  ],
+  "note": "Citation validity is not semantic entailment or verification of provider provenance. Actual provider usage is not the same as the local request estimate."
+}

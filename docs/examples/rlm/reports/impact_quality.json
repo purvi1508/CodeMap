@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "report_sha256": "836852a48432ee44a20a37de502eea884aa1e318b2f9fc7cc9e87faa1cab1ae9",
+  "html_sha256": "02084d100501928a8b62f68c775474323e4340d8aad5275b2ef58bea51287992",
+  "coverage": {
+    "selected_functions": 1,
+    "caller_candidates": 1,
+    "direct_callers": 1,
+    "importer_candidates": 0,
+    "operation_candidates": 2,
+    "expanded_operations": 1,
+    "components": 1,
+    "return_dependency_links": 0,
+    "retained_matching_witnesses": 0,
+    "direct_effects": 0,
+    "indexed_test_candidates": 0,
+    "unresolved_calls_in_scope": 0,
+    "repository_unresolved_calls": 2684
+  },
+  "additional_llm_requests": 0,
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "checks": [
+    "explorer_digest",
+    "deterministic_reverse_traversal",
+    "typed_source_paths",
+    "retained_return_witness_membership",
+    "html_integrity"
+  ]
+}

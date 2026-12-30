@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CodeMap · Intelligence workspace</title><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script></head>
+<body><div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="/"><span class="mark"><span></span><span></span><span></span></span><div>CodeMap<span>INTELLIGENCE WORKSPACE</span></div></a>
+ <button id="new-run" class="primary new"><span>＋</span> New analysis</button>
+ <div class="sidebar-label">WORKSPACE</div><div id="run-list" class="runs"></div>
+ <div class="sidebar-label">EXPLORE</div><nav id="nav">
+  <button data-tab="overview" class="active"><span class="navicon">◫</span> Overview</button>
+  <button data-tab="architecture"><span class="navicon">◇</span> Architecture</button>
+  <button data-tab="operations"><span class="navicon">↳</span> Operations</button>
+  <button data-tab="paths"><span class="navicon">⤳</span> Path explorer</button>
+  <button data-tab="dataflow"><span class="navicon">⇄</span> Data lineage</button>
+  <button data-tab="effects"><span class="navicon">◎</span> State & effects</button>
+  <button data-tab="infrastructure"><span class="navicon">▤</span> Infrastructure</button>
+  <button data-tab="semantic"><span class="navicon">✧</span> Explanations</button>
+  <button data-tab="tools"><span class="navicon">⌘</span> Intelligence tools</button>
+  <button data-tab="quality"><span class="navicon">✓</span> Quality & progress</button>
+ </nav><div class="local"><i></i><div>Local workspace<small>Private · source-backed</small></div><span>v2.18</span></div>
+</aside>
+<main><header><div class="breadcrumbs">Workspace <span>/</span> <strong id="crumb">Overview</strong></div><div class="top-actions"><span id="run-status" class="pill neutral">No run selected</span><button id="refresh" class="secondary">↻ Refresh</button></div></header>
+<div id="error" role="alert" hidden></div>
+<div id="content"></div>
+</main>
+</div>
+<dialog id="analysis-dialog"><form id="analysis-form">
+<div class="dialog-head"><div><p class="eyebrow">NEW WORKSPACE</p><h2>Analyze a repository</h2></div><button type="button" class="close" aria-label="Close">×</button></div>
+<label>Project name<input name="name" placeholder="AndroidWorld"></label>
+<label>Local source checkout<input name="source" required placeholder="/path/to/source"><small id="source-root"></small></label>
+<label>Existing Python baseline (optional)<input name="baseline" placeholder="/path/to/runs/baseline"><small>Leave empty to generate a new offline baseline.</small></label>
+<div class="form-grid"><label>Focus operation<input name="focus" placeholder="run.py::main"></label><label>Operation limit<input name="operation_limit" type="number" min="1" max="12" value="6" required></label></div>
+<label class="check"><input name="include_tests" type="checkbox"> Include test files</label>
+<label class="check"><input name="live" type="checkbox"> Allow live semantic explanations</label><p class="muted small">Live mode sends bounded source-derived evidence to your configured LLM provider. Offline is the default.</p>
+<label>Maximum semantic requests<input name="max_requests" type="number" min="0" max="9" value="6" required></label>
+<div class="dialog-actions"><button type="button" class="secondary close">Cancel</button><button class="primary" type="submit">Start analysis →</button></div>
+</form></dialog>
+</body></html>

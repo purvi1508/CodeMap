@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "coverage": {
+    "lexical_calls": 3178,
+    "original_resolved": 423,
+    "new_resolved_candidates": 71,
+    "combined_resolved_candidates": 494,
+    "remaining_unresolved": 2684,
+    "remaining_categories": {
+      "standard_library_import_candidate": 378,
+      "dynamic_or_unknown": 1191,
+      "external_import_candidate": 66,
+      "builtin_name_candidate": 933,
+      "internal_binding_unresolved": 116
+    },
+    "rules": {
+      "constructor_init_candidate": 66,
+      "local_constructor_method": 4,
+      "unambiguous_module_binding": 1
+    },
+    "callback_declarations": 0,
+    "skipped": {}
+  },
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "graph_sha256_canonical": "55dc94ad3f03ab0abbd7cf97d543748380a03aac9e07bda86d16f65aa3fc1740",
+  "checks": [
+    "source_fingerprint",
+    "source_index_identity",
+    "lexical_site_accounting",
+    "deterministic_reconstruction",
+    "enhanced_capability_reconstruction"
+  ]
+}

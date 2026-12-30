@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Recursive Language Models",
+  "pipeline_status": "partial",
+  "exit_code": 1,
+  "engine": "langgraph",
+  "offline": false,
+  "elapsed_seconds": 1579.15,
+  "requested_architecture_mode": "python",
+  "architecture_mode": "python",
+  "expected_stage_count": 14,
+  "checkpoint_enabled": false,
+  "resumed_stages": [],
+  "checkpointed_stages": [],
+  "completed_stages": [
+    "ingest",
+    "analyze",
+    "structural",
+    "summaries",
+    "evidence",
+    "profile",
+    "component",
+    "patterns",
+    "workflow",
+    "dataflow",
+    "deployment",
+    "plan",
+    "render",
+    "validate"
+  ],
+  "stopped_at_stage": null,
+  "stage_trace": [
+    {
+      "stage": "ingest",
+      "status": "completed",
+      "elapsed_seconds": 0.141
+    },
+    {
+      "stage": "analyze",
+      "status": "completed",
+      "elapsed_seconds": 0.622
+    },
+    {
+      "stage": "structural",
+      "status": "completed",
+      "elapsed_seconds": 0.36
+    },
+    {
+      "stage": "summaries",
+      "status": "completed",
+      "elapsed_seconds": 1265.548
+    },
+    {
+      "stage": "evidence",
+      "status": "completed",
+      "elapsed_seconds": 0.234
+    },
+    {
+      "stage": "profile",
+      "status": "completed",
+      "elapsed_seconds": 0.004
+    },
+    {
+      "stage": "component",
+      "status": "completed",
+      "elapsed_seconds": 121.926
+    },
+    {
+      "stage": "patterns",
+      "status": "completed",
+      "elapsed_seconds": 62.097
+    },
+    {
+      "stage": "workflow",
+      "status": "completed",
+      "elapsed_seconds": 59.084
+    },
+    {
+      "stage": "dataflow",
+      "status": "completed",
+      "elapsed_seconds": 60.578
+    },
+    {
+      "stage": "deployment",
+      "status": "completed",
+      "elapsed_seconds": 0.029
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "elapsed_seconds": 0.05
+    },
+    {
+      "stage": "render",
+      "status": "completed",
+      "elapsed_seconds": 8.379
+    },
+    {
+      "stage": "validate",
+      "status": "completed",
+      "elapsed_seconds": 0.075
+    }
+  ],
+  "recovery_events": [],
+  "semantic_refinement_attempts": 0,
+  "render_recovery_attempts": 0,
+  "quality_status": "passed",
+  "summary_coverage": {
+    "mode": "llm",
+    "selection_policy": "1.0",
+    "summary_limit": 100,
+    "total_functions": 323,
+    "selected": 100,
+    "not_selected": 223,
+    "expected": 100,
+    "valid": 99,
+    "missing": 1,
+    "not_requested": 223
+  },
+  "language_coverage": {
+    "detected_code_files": 112,
+    "parsed_code_files": 112,
+    "unsupported_code_files": 0,
+    "unparsed_supported_files": 0,
+    "other_ingested_files": 206,
+    "languages": {
+      "python": {
+        "detected_files": 41,
+        "parsed_files": 41,
+        "adapter_registered": true,
+        "file_statuses": {
+          "empty_source": 0,
+          "not_indexed": 0,
+          "parse_error": 0,
+          "parsed": 41,
+          "unavailable_source": 0,
+          "unsupported_language": 0
+        }
+      },
+      "javascript": {
+        "detected_files": 1,
+        "parsed_files": 1,
+        "adapter_registered": true,
+        "file_statuses": {
+          "empty_source": 0,
+          "not_indexed": 0,
+          "parse_error": 0,
+          "parsed": 1,
+          "unavailable_source": 0,
+          "unsupported_language": 0
+        }
+      },
+      "typescript": {
+        "detected_files": 70,
+        "parsed_files": 70,
+        "adapter_registered": true,
+        "file_statuses": {
+          "empty_source": 0,
+          "not_indexed": 0,
+          "parse_error": 0,
+          "parsed": 70,
+          "unavailable_source": 0,
+          "unsupported_language": 0
+        }
+      }
+    }
+  },
+  "code_model_fingerprint": "1262d9bf0880176c4c7c528905b2c77c429b80458b95a42bee8924c132d20fd6",
+  "architecture_language_scope": [
+    "python"
+  ],
+  "render_requested_count": null,
+  "planned_summary_calls": 17,
+  "oversized_functions": 1,
+  "warnings": [
+    "Detected non-Python languages: javascript, typescript. Architecture covers Python only. See code_model.json for coverage.",
+    "1 requested function summaries missing or invalid.",
+    "Component semantic grouping used deterministic fallback for some or all components."
+  ],
+  "partial_reasons": [
+    "1 requested function summaries missing or invalid."
+  ],
+  "view_count": 5,
+  "rendered_architecture_pngs": 5,
+  "focal_function_id": "src/rlm/core.py::RLM.acomplete@179"
+}

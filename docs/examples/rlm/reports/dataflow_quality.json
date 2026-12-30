@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "coverage": {
+    "functions": 90,
+    "data_nodes": 7456,
+    "dependency_edges": 6133,
+    "edge_kinds": {
+      "PARAMETER_TO_SYMBOL": 205,
+      "SYMBOL_READ": 1495,
+      "ASSIGNMENT_TO_SYMBOL": 294,
+      "ARGUMENT_EXPRESSION": 1368,
+      "ARGUMENT_TO_PARAMETER": 251,
+      "RETURN_TO_CALL_RESULT": 112,
+      "EXPRESSION_DEPENDENCY": 1635,
+      "RETURN_EXPRESSION": 83,
+      "ACCESS_BASE_CANDIDATE": 496,
+      "INDEX_CANDIDATE": 141,
+      "ITERATION_ITEM_CANDIDATE": 35,
+      "UNPACK_CANDIDATE": 18
+    },
+    "lexical_call_sites": 885,
+    "mapped_lexical_sites": 806,
+    "unmodeled_lexical_sites": 79,
+    "ast_calls_modeled": 843,
+    "call_statuses": {
+      "dynamic_or_unknown": 326,
+      "bound_call_candidate": 112,
+      "builtin_name_candidate": 170,
+      "bound_constructor_candidate": 12,
+      "standard_library_import_candidate": 109,
+      "external_import_candidate": 14,
+      "ambiguous_or_unindexed_call_site": 37,
+      "async_or_generator_not_modeled": 13,
+      "internal_binding_unresolved": 42,
+      "unknown_or_variadic_keyword": 7,
+      "callee_outside_journey_union": 1
+    },
+    "local_boundaries": 495,
+    "journeys": 6,
+    "trace_witnesses": 48
+  },
+  "model_sha256": "041a4702238acd493af8c064db44bf9030c388d6e2c566729ee06624d1b4fedb",
+  "checks": [
+    "source_fingerprint",
+    "journey_identity",
+    "lexical_site_accounting",
+    "argument_binding_reconstruction",
+    "call_site_tagged_return_links",
+    "bounded_matched_trace_reconstruction"
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "schema_version": "2.12",
+  "project": "Recursive Language Models",
+  "snapshot": {
+    "ingested_file_digest": "8c776066661a4a47e7f474ba31c3efdc7fc74e75f91dd037ae0aed7ae219fcf7",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "explorer_sha256": "5623c3ab06100271264805780ab8e41c18c210ce380659a66dff6fee1a80e7e6",
+  "selector": {
+    "target": "src/rlm/core.py::RLM.acomplete",
+    "kind": "function",
+    "max_depth": 8,
+    "max_nodes": 500
+  },
+  "target_id": "function:604eacfb1ab58add95d325022c47ccb2",
+  "call_impact": {
+    "seeds": [
+      "function:604eacfb1ab58add95d325022c47ccb2"
+    ],
+    "rows": [
+      {
+        "node_id": "function:604eacfb1ab58add95d325022c47ccb2",
+        "distance": 0,
+        "seed_id": "function:604eacfb1ab58add95d325022c47ccb2",
+        "edge_ids": []
+      },
+      {
+        "node_id": "function:4b604264f06eb36960dabea95af7f6b8",
+        "distance": 1,
+        "seed_id": "function:604eacfb1ab58add95d325022c47ccb2",
+        "edge_ids": [
+          "edge:971b823fc4d1a4cadf8c37284c1868f2"
+        ]
+      }
+    ],
+    "frontier": {
+      "depth": 0,
+      "node_budget": 0
+    }
+  },
+  "import_impact": null,
+  "operation_candidates": [
+    {
+      "function_id": "function:604eacfb1ab58add95d325022c47ccb2",
+      "distance": 0,
+      "edge_ids": [],
+      "seed_id": "function:604eacfb1ab58add95d325022c47ccb2",
+      "expanded": true,
+      "catalog_category": "internal_operation_seed",
+      "declarations": [],
+      "expanded_context": {
+        "coverage": {
+          "functions": 45,
+          "resolved_call_sites": 90,
+          "boundary_sites": 185,
+          "components": 1,
+          "resolved_sites_beyond_budget": 1,
+          "unresolved_sites": 184,
+          "boundary_categories": {
+            "standard_library_import_candidate": 28,
+            "dynamic_or_unknown": 84,
+            "builtin_name_candidate": 62,
+            "internal_binding_unresolved": 10,
+            "hop_limit": 1
+          },
+          "cfg_omissions": 0,
+          "collapsed_regions": 14,
+          "unmapped_call_sites": 0
+        },
+        "effect_coverage": {
+          "effect_observations": 81,
+          "direct_root_effects": 0,
+          "reachable_effects": 81,
+          "categories": {
+            "object_state": 58,
+            "collection_state": 21,
+            "unclassified_mutation": 2
+          },
+          "evidence_tiers": {
+            "direct_syntax": 69,
+            "local_type_candidate": 10,
+            "name_only_candidate": 2
+          },
+          "effects_with_data_inputs": 81,
+          "input_witnesses": 0,
+          "unresolved_journey_call_sites": 184,
+          "resolved_sites_beyond_budget": 1
+        },
+        "deployment": {
+          "root_function_id": "function:604eacfb1ab58add95d325022c47ccb2",
+          "root_function_key": "src/rlm/core.py::RLM.acomplete@179",
+          "launch_associations": [],
+          "journey_effect_categories": {
+            "object_state": 58,
+            "collection_state": 21,
+            "unclassified_mutation": 2
+          },
+          "journey_effect_count": 81,
+          "unresolved_journey_calls": 184,
+          "note": "Effects belong to the static journey; no particular container, volume, database or network destination is proven."
+        }
+      }
+    },
+    {
+      "function_id": "function:4b604264f06eb36960dabea95af7f6b8",
+      "distance": 1,
+      "edge_ids": [
+        "edge:971b823fc4d1a4cadf8c37284c1868f2"
+      ],
+      "seed_id": "function:604eacfb1ab58add95d325022c47ccb2",
+      "expanded": false,
+      "catalog_category": "internal_operation_seed",
+      "declarations": [],
+      "expanded_context": null
+    }
+  ],
+  "components": [
+    {
+      "component_id": "component:5d1ef06d57c0c9e076b742c603bde608",
+      "label": "Rlm",
+      "call_functions": [
+        "function:4b604264f06eb36960dabea95af7f6b8",
+        "function:604eacfb1ab58add95d325022c47ccb2"
+      ],
+      "import_modules": []
+    }
+  ],
+  "test_candidates": [],
+  "return_dependency_links": [],
+  "data_witnesses": [],
+  "direct_effect_ids": [],
+  "unresolved_call_observations": [],
+  "evidence": {
+    "nodes": {
+      "component:5d1ef06d57c0c9e076b742c603bde608": {
+        "id": "component:5d1ef06d57c0c9e076b742c603bde608",
+        "kind": "component",
+        "key": "C_6465a99777f3370c",
+        "label": "Rlm",
+        "status": "logical_grouping_candidate",
+        "provenance": {
+          "artifact": "components",
+          "pointer": "/components/21",
+          "primary": true
+        },
+        "source_refs": [
+          {
+            "file": "src/rlm/__init__.py"
+          },
+          {
+            "file": "src/rlm/budget.py"
+          },
+          {
+            "file": "src/rlm/codex.py"
+          },
+          {
+            "file": "src/rlm/core.py"
+          },
+          {
+            "file": "src/rlm/document_io.py"
+          },
+          {
+            "file": "src/rlm/errors.py"
+          },
+          {
+            "file": "src/rlm/parser.py"
+          },
+          {
+            "file": "src/rlm/prompts.py"
+          },
+          {
+            "file": "src/rlm/repl.py"
+          },
+          {
+            "file": "src/rlm/results.py"
+          },
+          {
+            "file": "src/rlm/run_state.py"
+          },
+          {
+            "file": "src/rlm/sources.py"
+          },
+          {
+            "file": "src/rlm/stats.py"
+          },
+          {
+            "file": "src/rlm/types.py"
+          }
+        ],
+        "description": "Run Codex model via subprocess, capture events, and return parsed response / Validate Codex CLI events and normalize them to an OpenAI‑style response format",
+        "role": "unknown",
+        "module_id": null,
+        "component_id": null
+      },
+      "function:4b604264f06eb36960dabea95af7f6b8": {
+        "id": "function:4b604264f06eb36960dabea95af7f6b8",
+        "kind": "function",
+        "key": "src/rlm/core.py::RLM.complete@165",
+        "label": "RLM.complete",
+        "status": "indexed_python_function",
+        "provenance": {
+          "artifact": "evidence",
+          "pointer": "/functions/187",
+          "primary": true
+        },
+        "source_refs": [
+          {
+            "file": "src/rlm/core.py",
+            "start_line": 165,
+            "end_line": 167
+          }
+        ],
+        "description": "Provide synchronous completion by wrapping async acompletes",
+        "module_id": "module:56b1e13219e76620881315205c1d5677",
+        "component_id": "component:5d1ef06d57c0c9e076b742c603bde608"
+      },
+      "function:604eacfb1ab58add95d325022c47ccb2": {
+        "id": "function:604eacfb1ab58add95d325022c47ccb2",
+        "kind": "function",
+        "key": "src/rlm/core.py::RLM.acomplete@179",
+        "label": "RLM.acomplete",
+        "status": "indexed_python_function",
+        "provenance": {
+          "artifact": "evidence",
+          "pointer": "/functions/190",
+          "primary": true
+        },
+        "source_refs": [
+          {
+            "file": "src/rlm/core.py",
+            "start_line": 179,
+            "end_line": 182
+          }
+        ],
+        "description": "Return only the answer part of a completion",
+        "module_id": "module:56b1e13219e76620881315205c1d5677",
+        "component_id": "component:5d1ef06d57c0c9e076b742c603bde608"
+      }
+    },
+    "graph_edges": {
+      "edge:971b823fc4d1a4cadf8c37284c1868f2": {
+        "id": "edge:971b823fc4d1a4cadf8c37284c1868f2",
+        "kind": "CALLS_STATIC",
+        "source": "function:4b604264f06eb36960dabea95af7f6b8",
+        "target": "function:604eacfb1ab58add95d325022c47ccb2",
+        "status": "resolved_static_candidate",
+        "source_refs": [
+          {
+            "file": "src/rlm/core.py",
+            "start_line": 167,
+            "end_line": 167
+          }
+        ],
+        "provenance": {
+          "artifact": "evidence",
+          "pointer": "/call_sites/2615",
+          "primary": true
+        }
+      }
+    },
+    "data_nodes": {},
+    "data_edges": {},
+    "effects": {}
+  },
+  "coverage": {
+    "selected_functions": 1,
+    "caller_candidates": 1,
+    "direct_callers": 1,
+    "importer_candidates": 0,
+    "operation_candidates": 2,
+    "expanded_operations": 1,
+    "components": 1,
+    "return_dependency_links": 0,
+    "retained_matching_witnesses": 0,
+    "direct_effects": 0,
+    "indexed_test_candidates": 0,
+    "unresolved_calls_in_scope": 0,
+    "repository_unresolved_calls": 2684
+  },
+  "limitations": [
+    "Potential blast radius for a hypothetical change, not a prediction of breakage. No diff, target code execution, runtime trace, or test execution.",
+    "Call paths run from a potentially affected caller toward the selected function. Import paths are separate module-level evidence, not proof of function use.",
+    "Only retained resolved static edges are traversed. Dynamic/unresolved calls, excluded files, and dependencies outside the indexed snapshot can hide impact.",
+    "Data witnesses are existing bounded static dependencies (independent of reverse call-depth settings) and may merge assignments. Return links do not establish that a changed value reaches a particular endpoint.",
+    "Effect records are direct observations in selected functions or context in candidate operations; no changed state or deployment is established.",
+    "Test candidates are indexed test-like paths reached by call/import traversal; excluded tests are not discovered. No coverage or test adequacy is claimed.",
+    "Verify the V2.9 explorer against source before use. Report identifiers and source coordinates refer to the saved snapshot; keep private."
+  ],
+  "runtime_verified": false,
+  "semantic_claims_verified": false
+}

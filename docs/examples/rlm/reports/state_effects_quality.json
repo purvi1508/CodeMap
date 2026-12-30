@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "coverage": {
+    "functions_scanned": 90,
+    "functions_with_effects": 90,
+    "effect_observations": 201,
+    "categories": {
+      "collection_state": 97,
+      "object_state": 78,
+      "network": 2,
+      "unclassified_api": 15,
+      "process": 1,
+      "unclassified_mutation": 8
+    },
+    "evidence_tiers": {
+      "local_type_candidate": 38,
+      "direct_syntax": 137,
+      "recognized_api_binding_candidate": 3,
+      "name_only_candidate": 23
+    },
+    "effects_with_call_evidence": 64,
+    "effects_with_data_inputs": 201,
+    "scope_omissions": 43,
+    "journeys": 6,
+    "input_witnesses": 25
+  },
+  "model_sha256": "94598968dae7a2e3e92b67fa319f9c6bb9396f3a51e5351c2f852f8fe870a601",
+  "checks": [
+    "source_fingerprint",
+    "dataflow_identity",
+    "effect_source_reconstruction",
+    "static_call_path_reconstruction",
+    "data_input_anchor_reconstruction",
+    "bounded_matched_input_witnesses"
+  ]
+}
