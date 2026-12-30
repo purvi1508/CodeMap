@@ -1,0 +1,419 @@
+{
+  "test_scope": "Reconstructed latest available CodeMap checkout; offline integration and regression tests, not a live provider or target-runtime test.",
+  "regression_tests": 244,
+  "regression_failures": 0,
+  "regression_errors": 0,
+  "environment": {
+    "python": "3.12.16",
+    "langgraph": "1.3.6",
+    "tree_sitter": "0.25.2",
+    "renderer": "Graphviz"
+  },
+  "runs": [
+    {
+      "run": "healthchecks-final",
+      "repository": "https://github.com/healthchecks/healthchecks",
+      "commit": "5be35706cf0a054fab1aff4d52ec3aa1e9a97ebc",
+      "mode": "python",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 14,
+      "pipeline_status": "success_with_warnings",
+      "quality_status": "passed_with_warnings",
+      "errors": 0,
+      "warnings": 1,
+      "pipeline_warnings": [
+        "Detected non-Python languages: javascript. Architecture covers Python only. See code_model.json for coverage."
+      ],
+      "elapsed_seconds": 23.83,
+      "coverage": {
+        "detected_code_files": 468,
+        "parsed_code_files": 415,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 53,
+        "other_ingested_files": 428,
+        "languages": {
+          "python": {
+            "detected_files": 426,
+            "parsed_files": 373,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 53,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 373,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "javascript": {
+            "detected_files": 42,
+            "parsed_files": 42,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 42,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 6,
+      "verified_pngs": 6,
+      "portable_svgs": 6,
+      "quality_issues": [
+        {
+          "severity": "warning",
+          "stage": "workflow_model",
+          "code": "unexpanded_control_regions",
+          "message": "1 nested or complex control regions are intentionally not expanded"
+        }
+      ]
+    },
+    {
+      "run": "healthchecks-unified",
+      "repository": "https://github.com/healthchecks/healthchecks",
+      "commit": "5be35706cf0a054fab1aff4d52ec3aa1e9a97ebc",
+      "mode": "unified",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 7,
+      "pipeline_status": "success_with_warnings",
+      "quality_status": "passed_with_warnings",
+      "errors": 0,
+      "warnings": 1,
+      "pipeline_warnings": [
+        "Incomplete language coverage; inspect code_model.json and install requirements-languages.txt."
+      ],
+      "elapsed_seconds": 15.85,
+      "coverage": {
+        "detected_code_files": 468,
+        "parsed_code_files": 415,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 53,
+        "other_ingested_files": 428,
+        "languages": {
+          "python": {
+            "detected_files": 426,
+            "parsed_files": 373,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 53,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 373,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "javascript": {
+            "detected_files": 42,
+            "parsed_files": 42,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 42,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 273,
+      "verified_pngs": 6,
+      "portable_svgs": 6,
+      "quality_issues": [
+        {
+          "severity": "warning",
+          "stage": "language_inventory",
+          "code": "partial_coverage",
+          "message": "Some detected source files were not parsed."
+        }
+      ]
+    },
+    {
+      "run": "fastapi-final",
+      "repository": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "mode": "python",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 14,
+      "pipeline_status": "success_with_warnings",
+      "quality_status": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "pipeline_warnings": [
+        "Detected non-Python languages: typescript. Architecture covers Python only. See code_model.json for coverage.",
+        "1 supported source file(s) could not be indexed; see code_model.json."
+      ],
+      "elapsed_seconds": 4.97,
+      "coverage": {
+        "detected_code_files": 125,
+        "parsed_code_files": 120,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 5,
+        "other_ingested_files": 74,
+        "languages": {
+          "python": {
+            "detected_files": 28,
+            "parsed_files": 23,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 4,
+              "not_indexed": 0,
+              "parse_error": 1,
+              "parsed": 23,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "typescript": {
+            "detected_files": 97,
+            "parsed_files": 97,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 97,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 6,
+      "verified_pngs": 6,
+      "portable_svgs": 6,
+      "quality_issues": []
+    },
+    {
+      "run": "fastapi-unified",
+      "repository": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "mode": "unified",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 7,
+      "pipeline_status": "success_with_warnings",
+      "quality_status": "passed_with_warnings",
+      "errors": 0,
+      "warnings": 1,
+      "pipeline_warnings": [
+        "Incomplete language coverage; inspect code_model.json and install requirements-languages.txt."
+      ],
+      "elapsed_seconds": 9.33,
+      "coverage": {
+        "detected_code_files": 125,
+        "parsed_code_files": 120,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 5,
+        "other_ingested_files": 74,
+        "languages": {
+          "python": {
+            "detected_files": 28,
+            "parsed_files": 23,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 4,
+              "not_indexed": 0,
+              "parse_error": 1,
+              "parsed": 23,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "typescript": {
+            "detected_files": 97,
+            "parsed_files": 97,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 97,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 86,
+      "verified_pngs": 7,
+      "portable_svgs": 7,
+      "quality_issues": [
+        {
+          "severity": "warning",
+          "stage": "language_inventory",
+          "code": "partial_coverage",
+          "message": "Some detected source files were not parsed."
+        }
+      ]
+    },
+    {
+      "run": "express",
+      "repository": "https://github.com/expressjs/express",
+      "commit": "2b40687138943154feb41dbf378b3c795db54c72",
+      "mode": "unified",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 7,
+      "pipeline_status": "success",
+      "quality_status": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "pipeline_warnings": [],
+      "elapsed_seconds": 8.53,
+      "coverage": {
+        "detected_code_files": 53,
+        "parsed_code_files": 53,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 0,
+        "other_ingested_files": 51,
+        "languages": {
+          "javascript": {
+            "detected_files": 52,
+            "parsed_files": 52,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 52,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "typescript": {
+            "detected_files": 1,
+            "parsed_files": 1,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 1,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 33,
+      "verified_pngs": 7,
+      "portable_svgs": 7,
+      "quality_issues": []
+    },
+    {
+      "run": "chi",
+      "repository": "https://github.com/go-chi/chi",
+      "commit": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "mode": "unified",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 7,
+      "pipeline_status": "success",
+      "quality_status": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "pipeline_warnings": [],
+      "elapsed_seconds": 8.65,
+      "coverage": {
+        "detected_code_files": 55,
+        "parsed_code_files": 55,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 0,
+        "other_ingested_files": 22,
+        "languages": {
+          "go": {
+            "detected_files": 55,
+            "parsed_files": 55,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 55,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 56,
+      "verified_pngs": 7,
+      "portable_svgs": 7,
+      "quality_issues": []
+    },
+    {
+      "run": "commons-cli",
+      "repository": "https://github.com/apache/commons-cli",
+      "commit": "bc5e8591eb97f6ec3234a6b7ac824eab7559d258",
+      "mode": "unified",
+      "engine": "langgraph",
+      "offline": true,
+      "expected_stages": 7,
+      "pipeline_status": "success",
+      "quality_status": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "pipeline_warnings": [],
+      "elapsed_seconds": 8.76,
+      "coverage": {
+        "detected_code_files": 40,
+        "parsed_code_files": 40,
+        "unsupported_code_files": 0,
+        "unparsed_supported_files": 0,
+        "other_ingested_files": 44,
+        "languages": {
+          "javascript": {
+            "detected_files": 2,
+            "parsed_files": 2,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 2,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          },
+          "java": {
+            "detected_files": 38,
+            "parsed_files": 38,
+            "adapter_registered": true,
+            "file_statuses": {
+              "empty_source": 0,
+              "not_indexed": 0,
+              "parse_error": 0,
+              "parsed": 38,
+              "unavailable_source": 0,
+              "unsupported_language": 0
+            }
+          }
+        }
+      },
+      "planned_views": 88,
+      "verified_pngs": 4,
+      "portable_svgs": 4,
+      "quality_issues": []
+    }
+  ],
+  "repository_count": 5,
+  "successful_runs": 7,
+  "verified_pngs": 43,
+  "notes": [
+    "All tests excluded conventional test paths by default; name-based exclusions are not exhaustive.",
+    "The LLM runtime was an offline test shim because the latest local provider implementation was not available.",
+    "No target application was executed. Mermaid sources were retained, not rendered.",
+    "The healthchecks Python run ingested a remote GitHub URL; the other runs ingested local shallow Git clones.",
+    "The Python route is more detailed and the unified route is static, not equivalent per-language semantic analysis."
+  ]
+}

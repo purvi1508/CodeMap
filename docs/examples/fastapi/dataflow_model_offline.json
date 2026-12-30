@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0",
+  "evidence_snapshot": {
+    "ingested_file_digest": "e1a33df0155cb5536a8e670095ed813e884d605e921b481cf0453bdc725ba915",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "dataflow_id": "DF_44583547e40a4989",
+  "focal_function_id": "backend/app/api/routes/login.py::login_access_token@24",
+  "method": "deterministic_grouping",
+  "grouping_diagnostics": {
+    "status": "not_requested",
+    "reason": "Offline mode"
+  },
+  "lineage": {
+    "items": [
+      {
+        "id": "V1",
+        "name": "access_token_expires",
+        "kind": "local_state",
+        "refs": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 37,
+            "end_line": 37
+          }
+        ],
+        "operation_hints": [
+          "datetime.timedelta"
+        ]
+      },
+      {
+        "id": "V2",
+        "name": "form_data",
+        "kind": "parameter",
+        "refs": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 24,
+            "end_line": 24
+          }
+        ],
+        "operation_hints": []
+      },
+      {
+        "id": "V3",
+        "name": "session",
+        "kind": "parameter",
+        "refs": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 24,
+            "end_line": 24
+          }
+        ],
+        "operation_hints": []
+      },
+      {
+        "id": "V4",
+        "name": "user",
+        "kind": "local_state",
+        "refs": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 30,
+            "end_line": 32
+          }
+        ],
+        "operation_hints": [
+          "app.crud.authenticate"
+        ]
+      },
+      {
+        "id": "A1",
+        "name": "Returned value",
+        "kind": "external_output",
+        "refs": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 38,
+            "end_line": 42
+          }
+        ],
+        "operation_hints": [
+          "return"
+        ],
+        "location_expression": null,
+        "status": "observed_api_call_candidate"
+      }
+    ],
+    "edges": [
+      {
+        "source": "V1",
+        "target": "A1",
+        "kind": "return_candidate",
+        "evidence": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 38,
+            "end_line": 42,
+            "operation": "return",
+            "workflow_node_ids": [
+              "N8"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "V2",
+        "target": "V4",
+        "kind": "assignment",
+        "evidence": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 30,
+            "end_line": 32,
+            "operation": "app.crud.authenticate",
+            "workflow_node_ids": [
+              "N2"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "V3",
+        "target": "V4",
+        "kind": "assignment",
+        "evidence": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 30,
+            "end_line": 32,
+            "operation": "app.crud.authenticate",
+            "workflow_node_ids": [
+              "N2"
+            ]
+          }
+        ]
+      },
+      {
+        "source": "V4",
+        "target": "A1",
+        "kind": "return_candidate",
+        "evidence": [
+          {
+            "file": "backend/app/api/routes/login.py",
+            "start_line": 38,
+            "end_line": 42,
+            "operation": "return",
+            "workflow_node_ids": [
+              "N8"
+            ]
+          }
+        ]
+      }
+    ],
+    "connected_item_ids": [
+      "A1",
+      "V1",
+      "V2",
+      "V3",
+      "V4"
+    ],
+    "isolated_item_ids": []
+  },
+  "groups": [
+    {
+      "id": "D1",
+      "title": "Input parameters",
+      "description": "Function parameters referenced by the lineage graph.",
+      "item_ids": [
+        "V2",
+        "V3"
+      ],
+      "kind": "input"
+    },
+    {
+      "id": "D2",
+      "title": "Returned value preparation",
+      "description": "Statically grouped source variables: user. Observed operations: app.crud.authenticate",
+      "item_ids": [
+        "V4"
+      ],
+      "kind": "process"
+    },
+    {
+      "id": "D3",
+      "title": "Returned value preparation (2)",
+      "description": "Statically grouped source variables: access_token_expires. Observed operations: datetime.timedelta",
+      "item_ids": [
+        "V1"
+      ],
+      "kind": "process"
+    },
+    {
+      "id": "D4",
+      "title": "Returned value",
+      "item_ids": [
+        "A1"
+      ],
+      "kind": "output"
+    }
+  ],
+  "overview_nodes": [
+    {
+      "id": "D1",
+      "title": "Input parameters",
+      "description": "Function parameters referenced by the lineage graph. Variables: form_data, session",
+      "kind": "input",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 24,
+          "end_line": 24
+        }
+      ],
+      "role": "form_data, session"
+    },
+    {
+      "id": "D2",
+      "title": "Returned value preparation",
+      "description": "Statically grouped source variables: user. Observed operations: app.crud.authenticate Variables: user",
+      "kind": "process",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 30,
+          "end_line": 32
+        }
+      ],
+      "role": ""
+    },
+    {
+      "id": "D3",
+      "title": "Returned value preparation (2)",
+      "description": "Statically grouped source variables: access_token_expires. Observed operations: datetime.timedelta Variables: access_token_expires",
+      "kind": "process",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 37,
+          "end_line": 37
+        }
+      ],
+      "role": ""
+    },
+    {
+      "id": "D4",
+      "title": "Returned value",
+      "description": "Observed API call candidate. ",
+      "kind": "output",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 38,
+          "end_line": 42
+        }
+      ],
+      "role": "return"
+    }
+  ],
+  "overview_edges": [
+    {
+      "source": "D1",
+      "target": "D2",
+      "label": "form_data, session",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 30,
+          "end_line": 32,
+          "call": "app.crud.authenticate"
+        }
+      ]
+    },
+    {
+      "source": "D2",
+      "target": "D4",
+      "label": "user",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 38,
+          "end_line": 42,
+          "call": "return"
+        }
+      ]
+    },
+    {
+      "source": "D3",
+      "target": "D4",
+      "label": "access_token_expires",
+      "refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 38,
+          "end_line": 42,
+          "call": "return"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Flow-insensitive static lineage is not runtime or path-sensitive data dependence.",
+    "Aliasing, dynamic dispatch, mutation, control dependence and nested callee effects are incomplete.",
+    "External artifact nodes represent recognized source-level I/O candidates, not observed files or actual outputs.",
+    "Semantic grouping uses existing item IDs; group names are unverified interpretations.",
+    "Deterministic grouping partitions variables for readability; a group is not necessarily a distinct runtime component."
+  ]
+}

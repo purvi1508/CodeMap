@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "project_name": "fastapi-template",
+  "evidence_snapshot": {
+    "code_model_fingerprint": "2b5232388c0b63868c413772697f3cfdc1acc823a890c350f29fe026f5cf4d93",
+    "unified_graph_fingerprint": "1faaf6c48402646c93558fed7ac290748b1cc49cd9f356e27b46802eb157c66c"
+  },
+  "renderer": "Graphviz",
+  "graphviz_path": "dot",
+  "runtime_verified": false,
+  "views": [
+    {
+      "view_id": "components_0001",
+      "title": "Logical application components — 1/1",
+      "counts": {
+        "nodes": 13,
+        "edges": 1,
+        "groups": 7
+      },
+      "files": {
+        "dot": "components_0001.dot",
+        "svg": "components_0001.svg",
+        "png": "components_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 686.68,
+        "height": 1388.68
+      },
+      "embedded_icons": 13,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1144,
+        "height": 2314,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "technologies_0001",
+      "title": "Observed technology imports — 1/1",
+      "counts": {
+        "nodes": 15,
+        "edges": 13,
+        "groups": 11
+      },
+      "files": {
+        "dot": "technologies_0001.dot",
+        "svg": "technologies_0001.svg",
+        "png": "technologies_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 630.68,
+        "height": 1039.68
+      },
+      "embedded_icons": 15,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1051,
+        "height": 1733,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "integrations_0001",
+      "title": "Integration API candidates — 1/1",
+      "counts": {
+        "nodes": 2,
+        "edges": 1,
+        "groups": 2
+      },
+      "files": {
+        "dot": "integrations_0001.dot",
+        "svg": "integrations_0001.svg",
+        "png": "integrations_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 599.68,
+        "height": 257.68
+      },
+      "embedded_icons": 2,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 999,
+        "height": 429,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "entry_points_0001",
+      "title": "Entry-point candidates — 1/1",
+      "counts": {
+        "nodes": 7,
+        "edges": 4,
+        "groups": 4
+      },
+      "files": {
+        "dot": "entry_points_0001.dot",
+        "svg": "entry_points_0001.svg",
+        "png": "entry_points_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 620.68,
+        "height": 519.68
+      },
+      "embedded_icons": 7,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1034,
+        "height": 866,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "dependencies_0001",
+      "title": "Module dependencies — 1/29",
+      "counts": {
+        "nodes": 24,
+        "edges": 19,
+        "groups": 2
+      },
+      "files": {
+        "dot": "dependencies_0001.dot",
+        "svg": "dependencies_0001.svg",
+        "png": "dependencies_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 818.68,
+        "height": 1817.68
+      },
+      "embedded_icons": 24,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1364,
+        "height": 3029,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "module_calls_0001",
+      "title": "Module-level calls — 1/5",
+      "counts": {
+        "nodes": 24,
+        "edges": 9,
+        "groups": 2
+      },
+      "files": {
+        "dot": "module_calls_0001.dot",
+        "svg": "module_calls_0001.svg",
+        "png": "module_calls_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 422.68,
+        "height": 2646.68
+      },
+      "embedded_icons": 24,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 704,
+        "height": 4411,
+        "dpi": 120
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "call_graph_0001",
+      "title": "Function-level call graph — 1/48",
+      "counts": {
+        "nodes": 23,
+        "edges": 20,
+        "groups": 2
+      },
+      "files": {
+        "dot": "call_graph_0001.dot",
+        "svg": "call_graph_0001.svg",
+        "png": "call_graph_0001.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 1093.68,
+        "height": 2020.68
+      },
+      "embedded_icons": 23,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1823,
+        "height": 3368,
+        "dpi": 120
+      },
+      "status": "rendered"
+    }
+  ],
+  "icon_inventory": {
+    "component": {
+      "path": "icons/component.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "component"
+    },
+    "database_access": {
+      "path": "icons/database_access.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "database"
+    },
+    "connector": {
+      "path": "icons/connector.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "connector"
+    },
+    "application": {
+      "path": "icons/application.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "application"
+    },
+    "package": {
+      "path": "icons/package.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "package"
+    },
+    "tools": {
+      "path": "icons/tools.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "tools"
+    },
+    "file": {
+      "path": "icons/file.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "file"
+    },
+    "cli": {
+      "path": "icons/cli.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "terminal"
+    },
+    "sqlalchemy": {
+      "path": "icons/sqlalchemy.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "database"
+    },
+    "network": {
+      "path": "icons/network.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "network"
+    },
+    "logs": {
+      "path": "icons/logs.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "logs"
+    },
+    "display": {
+      "path": "icons/display.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "display"
+    },
+    "fastapi": {
+      "path": "icons/fastapi.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "application"
+    },
+    "code": {
+      "path": "icons/code.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "code"
+    },
+    "python": {
+      "path": "icons/python.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "code"
+    },
+    "typescript": {
+      "path": "icons/typescript.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "code"
+    }
+  },
+  "omitted_views": [],
+  "limitations": [
+    "Static architecture evidence, not a runtime trace.",
+    "Icons are original generic role pictograms unless supplied locally by the user.",
+    "Card labels are compact; full node descriptions and all refs are retained in node_explanations.json.",
+    "Large graphs may be skipped or exported as SVG only to bound resource usage."
+  ]
+}

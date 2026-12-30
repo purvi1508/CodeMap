@@ -22,6 +22,16 @@ def positive_int(value):
     return number
 
 
+def nonnegative_int(value):
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be a nonnegative integer") from exc
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be a nonnegative integer")
+    return number
+
+
 def project_name(source):
     if "://" in source:
         name = urlsplit(source).path.rstrip("/").rsplit("/", 1)[-1]
@@ -54,7 +64,10 @@ def parse_args(argv=None):
                         help="Include test files in the analysis")
     parser.add_argument("--name", help="Project display name")
     parser.add_argument("--focus", help="Exact function name, file::function or canonical function ID")
-    parser.add_argument("--batch-size", type=positive_int, default=10)
+    parser.add_argument("--batch-size", type=positive_int, default=10,
+                        help="Maximum functions per token-aware batch (default 10)")
+    parser.add_argument("--summary-limit", type=nonnegative_int, default=100,
+                        help="Python summary selection cap (default 100; 0 = exhaustive)")
     parser.add_argument("--offline", action="store_true",
                         help="No LLM calls: retain static analysis, Graphviz diagrams and Mermaid sources")
     parser.add_argument("--workflow-max-output-tokens", type=positive_int, default=4000,
@@ -100,6 +113,7 @@ def main(argv=None):
         source=args.source, output_root=args.output_dir.resolve() if args.output_dir else HERE,
         project_name=args.name or project_name(args.source), include_tests=args.include_tests,
         focus=args.focus, batch_size=args.batch_size, offline=args.offline,
+        summary_limit=args.summary_limit,
         workflow_max_output_tokens=args.workflow_max_output_tokens,
         dataflow_max_output_tokens=args.dataflow_max_output_tokens,
         skip_structural_render=args.skip_structural_render, legacy_icons=args.legacy_icons,

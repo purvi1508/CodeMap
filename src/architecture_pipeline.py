@@ -73,8 +73,11 @@ class PipelineConfig:
     max_render_retries: int = 1
     architecture_mode: str = "python"
     render_pages_per_kind: int = 3
+    summary_limit: int = 100
 
     def __post_init__(self):
+        if self.summary_limit < 0:
+            raise ValueError("Summary limit must be nonnegative (0 = all)")
         if self.architecture_mode not in {"auto", "python", "unified"}:
             raise ValueError("Unknown architecture mode")
         if not 1 <= self.render_pages_per_kind <= 100:
@@ -319,47 +322,98 @@ def stage_structural(state):
 
 
 def stage_summaries(state):
+    from types import SimpleNamespace
+    from .function_selection import select_functions, model_preview_functions
+
     cfg = state.config
-    functions = state.analysis.all_functions
-    if cfg.offline:
-        state.summary_coverage = {"mode": "offline", "expected": len(functions),
-                                  "valid": 0, "missing": len(functions)}
-        print("  Offline: function LLM summaries not requested.")
-        return
-    from .ai import FunctionSummarizer
-    path = cfg.codemap / "function_llm_summaries.json"
+    functions = list(state.analysis.all_functions)
+    inventory = functions
+    inventory_source = "analysis_functions"
+    # Offline previews also work with older static inventories lacking IDs.
+    if cfg.offline and any(not getattr(f, "function_id", None) for f in functions):
+        inventory = model_preview_functions(state.project_model)
+        inventory_source = "normalized_python_symbols"
+    entry_ids = []
+    if state.ingestion is not None:
+        from .ai.architecture_evidence import entry_points
+        from .ai.architecture_views import SourceIndex
+        try:
+            entry_ids = [p["function_id"] for p in entry_points(SourceIndex(state.ingestion), state.ingestion)
+                         if p.get("function_id")]
+        except ValueError:
+            state.warn("Entry-point inventory unavailable for function ranking; using other signals.")
     try:
+        selection = select_functions(inventory, state.project_model, focus=cfg.focus,
+                                     limit=cfg.summary_limit, entry_point_ids=entry_ids)
+    except ValueError as exc:
+        state.warn(f"Function selection unavailable: {exc}", partial=True)
+        state.summary_coverage = {"mode": "selection_failed", "total_functions": len(functions),
+                                  "selected": 0, "expected": 0, "valid": 0,
+                                  "missing": 0, "not_requested": len(functions)}
+        return
+    selection["inventory_source"] = inventory_source
+    selection["execution_mode"] = "offline_preview" if cfg.offline else "llm"
+    save_json(cfg.codemap / "function_selection.json", selection)
+    selected_ids = selection["selected_ids"]
+    n = len(selected_ids)
+    state.summary_coverage = {
+        "mode": "offline" if cfg.offline else "llm",
+        "selection_policy": selection["policy_version"], "summary_limit": cfg.summary_limit,
+        "total_functions": len(inventory), "selected": n,
+        "not_selected": len(inventory)-n,
+        "expected": 0 if cfg.offline else n, "valid": 0,
+        "missing": 0 if cfg.offline else n,
+        "not_requested": len(inventory) if cfg.offline else len(inventory)-n,
+    }
+    print(f"  Selected: {n}/{len(inventory)} functions; static analysis unchanged.")
+    if cfg.offline:
+        print("  Offline: selection preview only; no LLM summaries requested.")
+        return
+    if not selected_ids:
+        return
+    by_id = {f.function_id: f for f in functions}
+    selected = [by_id[fid] for fid in selected_ids]
+    path = cfg.codemap / "function_llm_summaries.json"
+    returned = {}
+    try:
+        from .ai import FunctionSummarizer
         summarizer = FunctionSummarizer(batch_size=cfg.batch_size)
-        # Preserve the existing token-aware batch preview.
-        contexts = [summarizer._build_context(f) for f in functions]
+        contexts = [summarizer._build_context(f) for f in selected]
         batches, oversized = summarizer.plan_batches(contexts)
         state.planned_summary_calls = len(batches)
         state.oversized_functions = len(oversized)
         print(f"  Planned calls: {len(batches)}; oversized functions: {len(oversized)}")
-        summaries = summarizer.summarize(state.analysis, output_path=path)
-        if not isinstance(summaries, dict) or not path.is_file():
-            raise ValueError("Function summaries were not saved as an object.")
-        valid = sum(isinstance(summaries.get(f.function_id), dict)
-                    and SUMMARY_FIELDS <= summaries[f.function_id].keys() for f in functions)
-        state.summaries_path = path
+        returned = summarizer.summarize(SimpleNamespace(all_functions=selected), output_path=path)
+        if not isinstance(returned, dict):
+            raise ValueError("Function summaries must be a JSON object.")
     except Exception as exc:
-        import traceback
-
-        valid = 0
-
-        traceback.print_exc()
-
-        state.warn(
-            f"Function summary stage unavailable "
-            f"({type(exc).__name__}: {exc}); "
-            f"continuing with indexed source evidence.",
-            partial=True,
-        )
-    state.summary_coverage = {"mode": "llm", "expected": len(functions), "valid": valid,
-                              "missing": len(functions)-valid}
-    print(f"  Valid summaries: {valid}/{len(functions)}")
-    if valid < len(functions) and state.summaries_path is not None:
-        state.warn(f"{len(functions)-valid} function summaries missing or invalid.", partial=True)
+        state.warn(f"Function summary stage interrupted or unavailable ({type(exc).__name__}); retaining valid saved records.", partial=True)
+    # Recover successfully checkpointed batches even if a later batch raised.
+    saved = {}
+    if path.is_file():
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(saved, dict):
+                raise ValueError("Expected a JSON object")
+        except (OSError, ValueError):
+            saved = {}
+            state.warn("Function summary checkpoint unreadable; ignoring invalid data.", partial=True)
+    def valid_record(value):
+        return isinstance(value, dict) and SUMMARY_FIELDS <= value.keys()
+    records = {}
+    for fid in selected_ids:
+        for source in (returned, saved):
+            if isinstance(source, dict) and valid_record(source.get(fid)):
+                records[fid] = source[fid]
+                break
+    if records or path.is_file() or isinstance(returned, dict) and returned:
+        save_json(path, records)
+        state.summaries_path = path
+    valid = len(records)
+    state.summary_coverage.update(valid=valid, missing=n-valid)
+    print(f"  Valid summaries: {valid}/{n} selected; {len(inventory)-n} intentionally not selected.")
+    if valid < n:
+        state.warn(f"{n-valid} requested function summaries missing or invalid.", partial=True)
 
 
 def stage_patterns(state):
@@ -389,6 +443,25 @@ def stage_evidence(state):
         state.ingestion, state.analysis, summaries_path=state.summaries_path,
         patterns_path=state.patterns_path,
         output_path=state.config.codemap / "architecture_evidence.json")
+    # Distinguish intentionally omitted semantic work from invalid/missing
+    # requested responses in the downstream source evidence as well.
+    selection_path = state.config.codemap / "function_selection.json"
+    if selection_path.is_file():
+        selection = json.loads(selection_path.read_text(encoding="utf-8"))
+        known = {r["function_id"]: r["selected"] for r in selection["functions"]}
+        for record in state.evidence["functions"]:
+            fid = record["id"]
+            record["summary_selected"] = known.get(fid)
+            if record["summary_status"] == "matched_by_function_id":
+                continue
+            if state.config.offline:
+                record["summary_status"] = "not_requested_offline"
+            elif fid in known and not known[fid]:
+                record["summary_status"] = "not_selected"
+            elif fid not in known:
+                record["summary_status"] = "not_in_summary_inventory"
+        state.evidence["summary_selection"] = dict(state.summary_coverage)
+        save_json(state.config.codemap / "architecture_evidence.json", state.evidence)
 
 
 def stage_profile(state):

@@ -1,0 +1,791 @@
+{
+  "schema_version": "1.0",
+  "evidence_snapshot": {
+    "ingested_file_digest": "e1a33df0155cb5536a8e670095ed813e884d605e921b481cf0453bdc725ba915",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "status": "deployment_declarations_found",
+  "runtime_verified": false,
+  "system_type": {
+    "label": "Web/API application candidate",
+    "status": "framework_interface_import_candidate",
+    "reason": "Recognized web application interface imports (WSGI/ASGI and routing, or an application constructor). These support a web-interface candidate; invocation and live deployment are not verified.",
+    "source_refs": [
+      {
+        "file": "backend/app/main.py",
+        "start_line": 4,
+        "end_line": 4
+      }
+    ]
+  },
+  "launch_contexts": [
+    {
+      "id": "DEP_a78bb0d2ff94a4c3",
+      "kind": "source_entry_point",
+      "function_id": null,
+      "target": "app",
+      "component_ids": [],
+      "declarations": [
+        {
+          "kind": "main_guard",
+          "name": null,
+          "source_ref": {
+            "file": "scripts/prepare_release.py",
+            "start_line": 175,
+            "end_line": 175
+          }
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_87c84ee143a305f1",
+      "kind": "source_entry_point",
+      "function_id": "scripts/add_latest_release_date.py::main@11",
+      "target": "main",
+      "component_ids": [
+        "C_131f363390538368"
+      ],
+      "declarations": [
+        {
+          "kind": "main_guard",
+          "name": null,
+          "source_ref": {
+            "file": "scripts/add_latest_release_date.py",
+            "start_line": 40,
+            "end_line": 40
+          }
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_9428e930c99e99ff",
+      "kind": "source_entry_point",
+      "function_id": "backend/app/initial_data.py::main@16",
+      "target": "main",
+      "component_ids": [
+        "C_803c3e657e76a834"
+      ],
+      "declarations": [
+        {
+          "kind": "main_guard",
+          "name": null,
+          "source_ref": {
+            "file": "backend/app/initial_data.py",
+            "start_line": 23,
+            "end_line": 23
+          }
+        }
+      ],
+      "runtime_observed": false
+    }
+  ],
+  "build_recipes": [
+    {
+      "id": "DEP_c7e0604eb83e0ef7",
+      "kind": "container_build_recipe",
+      "name": "backend/Dockerfile",
+      "source_ref": {
+        "file": "backend/Dockerfile",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "stages": [
+        {
+          "image": "oven/bun:1",
+          "stage": "frontend-build",
+          "source_ref": {
+            "file": "backend/Dockerfile",
+            "start_line": 1,
+            "end_line": 1
+          }
+        },
+        {
+          "image": "python:3.14",
+          "stage": null,
+          "source_ref": {
+            "file": "backend/Dockerfile",
+            "start_line": 19,
+            "end_line": 19
+          }
+        }
+      ],
+      "exposed_port_declarations": [],
+      "launch_instructions": [
+        {
+          "instruction": "CMD",
+          "source_ref": {
+            "file": "backend/Dockerfile",
+            "start_line": 65,
+            "end_line": 65
+          }
+        }
+      ],
+      "parse_status": "partial",
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_e2e7df7c275ef234",
+      "kind": "container_build_recipe",
+      "name": "frontend/Dockerfile.playwright",
+      "source_ref": {
+        "file": "frontend/Dockerfile.playwright",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "stages": [
+        {
+          "image": "mcr.microsoft.com/playwright:v1.65.1-noble",
+          "stage": null,
+          "source_ref": {
+            "file": "frontend/Dockerfile.playwright",
+            "start_line": 1,
+            "end_line": 1
+          }
+        }
+      ],
+      "exposed_port_declarations": [],
+      "launch_instructions": [],
+      "parse_status": "partial",
+      "runtime_observed": false
+    }
+  ],
+  "resources": [
+    {
+      "id": "DEP_e1d88f145acfecda",
+      "name": "adminer",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.deploy.yml",
+        "start_line": 37,
+        "end_line": 37
+      },
+      "configuration_file": "compose.deploy.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_306caf4918815c7e",
+      "name": "backend",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.deploy.yml",
+        "start_line": 47,
+        "end_line": 47
+      },
+      "configuration_file": "compose.deploy.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_ae69cbec1bbdb477",
+      "name": "db",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.deploy.yml",
+        "start_line": 34,
+        "end_line": 34
+      },
+      "configuration_file": "compose.deploy.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_e4afee8f1c327d6b",
+      "name": "proxy",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.deploy.yml",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "configuration_file": "compose.deploy.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [
+        {
+          "container_port": 80,
+          "published_port": 80,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.deploy.yml",
+            "start_line": 7,
+            "end_line": 7
+          },
+          "public_access_verified": false
+        },
+        {
+          "container_port": 443,
+          "published_port": 443,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.deploy.yml",
+            "start_line": 9,
+            "end_line": 9
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_a33b07cf7d9035fe",
+      "name": "adminer",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "configuration_file": "compose.override.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [
+        {
+          "container_port": 8080,
+          "published_port": 8080,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 32,
+            "end_line": 32
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_98c752d4bcc980b0",
+      "name": "backend",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 34,
+        "end_line": 34
+      },
+      "configuration_file": "compose.override.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": true,
+      "build_recipe_id": "DEP_c7e0604eb83e0ef7",
+      "ports": [
+        {
+          "container_port": 8000,
+          "published_port": 8000,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 36,
+            "end_line": 36
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_a4c815210685a4bc",
+      "name": "db",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 26,
+        "end_line": 26
+      },
+      "configuration_file": "compose.override.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [
+        {
+          "container_port": 5432,
+          "published_port": 5432,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 28,
+            "end_line": 28
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_1f840283e8b0f611",
+      "name": "mailpit",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 71,
+        "end_line": 71
+      },
+      "configuration_file": "compose.override.yml",
+      "image": "axllent/mailpit",
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [
+        {
+          "container_port": 8025,
+          "published_port": 8025,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 74,
+            "end_line": 74
+          },
+          "public_access_verified": false
+        },
+        {
+          "container_port": 1025,
+          "published_port": 1025,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 75,
+            "end_line": 75
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_7cf464dd989e4da9",
+      "name": "playwright",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 77,
+        "end_line": 77
+      },
+      "configuration_file": "compose.override.yml",
+      "image": null,
+      "technology_hint": null,
+      "build_declared": true,
+      "build_recipe_id": "DEP_e2e7df7c275ef234",
+      "ports": [
+        {
+          "container_port": 9323,
+          "published_port": 9323,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 100,
+            "end_line": 100
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_f9f3f3703d3f56a3",
+      "name": "proxy",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "configuration_file": "compose.override.yml",
+      "image": "traefik:v3.7",
+      "technology_hint": {
+        "name": "Traefik",
+        "icon_key": "traefik",
+        "status": "official_image_name_candidate"
+      },
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [
+        {
+          "container_port": 80,
+          "published_port": 80,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "public_access_verified": false
+        },
+        {
+          "container_port": 8080,
+          "published_port": 8090,
+          "protocol": "tcp",
+          "source_ref": {
+            "file": "compose.override.yml",
+            "start_line": 7,
+            "end_line": 7
+          },
+          "public_access_verified": false
+        }
+      ],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_87f56e5040241c54",
+      "name": "adminer",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 34,
+        "end_line": 34
+      },
+      "configuration_file": "compose.yml",
+      "image": "adminer",
+      "technology_hint": null,
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_aec6f530b417cd93",
+      "name": "backend",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 49,
+        "end_line": 49
+      },
+      "configuration_file": "compose.yml",
+      "image": "backend:latest",
+      "technology_hint": null,
+      "build_declared": true,
+      "build_recipe_id": "DEP_c7e0604eb83e0ef7",
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_78a0b601ca7fd0e7",
+      "name": "db",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 20,
+        "end_line": 20
+      },
+      "configuration_file": "compose.yml",
+      "image": "postgres:18",
+      "technology_hint": {
+        "name": "PostgreSQL",
+        "icon_key": "postgresql",
+        "status": "official_image_name_candidate"
+      },
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    },
+    {
+      "id": "DEP_9786515a053d7484",
+      "name": "proxy",
+      "kind": "compose_service",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "configuration_file": "compose.yml",
+      "image": "traefik:v3.7",
+      "technology_hint": {
+        "name": "Traefik",
+        "icon_key": "traefik",
+        "status": "official_image_name_candidate"
+      },
+      "build_declared": false,
+      "build_recipe_id": null,
+      "ports": [],
+      "network_names": [],
+      "runtime_observed": false
+    }
+  ],
+  "network_declarations": [],
+  "relationships": [
+    {
+      "source": "DEP_98c752d4bcc980b0",
+      "target": "DEP_c7e0604eb83e0ef7",
+      "kind": "declared_build_recipe",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 37,
+        "end_line": 37
+      },
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_7cf464dd989e4da9",
+      "target": "DEP_e2e7df7c275ef234",
+      "kind": "declared_build_recipe",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 78,
+        "end_line": 78
+      },
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_7cf464dd989e4da9",
+      "target": "DEP_98c752d4bcc980b0",
+      "kind": "declared_startup_dependency",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 85,
+        "end_line": 85
+      },
+      "note": "Compose depends_on does not establish a network or RPC/data relationship.",
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_7cf464dd989e4da9",
+      "target": "DEP_1f840283e8b0f611",
+      "kind": "declared_startup_dependency",
+      "source_ref": {
+        "file": "compose.override.yml",
+        "start_line": 86,
+        "end_line": 86
+      },
+      "note": "Compose depends_on does not establish a network or RPC/data relationship.",
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_87f56e5040241c54",
+      "target": "DEP_78a0b601ca7fd0e7",
+      "kind": "declared_startup_dependency",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 37,
+        "end_line": 37
+      },
+      "note": "Compose depends_on does not establish a network or RPC/data relationship.",
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_aec6f530b417cd93",
+      "target": "DEP_c7e0604eb83e0ef7",
+      "kind": "declared_build_recipe",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 75,
+        "end_line": 75
+      },
+      "runtime_observed": false
+    },
+    {
+      "source": "DEP_aec6f530b417cd93",
+      "target": "DEP_78a0b601ca7fd0e7",
+      "kind": "declared_startup_dependency",
+      "source_ref": {
+        "file": "compose.yml",
+        "start_line": 52,
+        "end_line": 52
+      },
+      "note": "Compose depends_on does not establish a network or RPC/data relationship.",
+      "runtime_observed": false
+    }
+  ],
+  "configuration_inventory": [
+    {
+      "file": ".github/workflows/actions.lock",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/bump-pre-commit-hooks.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/coverage-status.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/create-draft-release.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/deploy-docker-compose.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/deploy.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/detect-conflicts.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/guard-dependencies.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/issue-manager.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/playwright.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/pre-commit.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/prepare-release.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/test-backend.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/test-docker-compose.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": ".github/workflows/zizmor.yml",
+      "kind": "ci_configuration",
+      "status": "inventory_only"
+    },
+    {
+      "file": "backend/Dockerfile",
+      "kind": "dockerfile",
+      "status": "partial"
+    },
+    {
+      "file": "backend/pyproject.toml",
+      "kind": "packaging",
+      "status": "inventory_only"
+    },
+    {
+      "file": "compose.deploy.yml",
+      "kind": "compose",
+      "status": "parsed_static_declarations",
+      "resources": 4
+    },
+    {
+      "file": "compose.override.yml",
+      "kind": "compose",
+      "status": "parsed_static_declarations",
+      "resources": 6
+    },
+    {
+      "file": "compose.yml",
+      "kind": "compose",
+      "status": "parsed_static_declarations",
+      "resources": 4
+    },
+    {
+      "file": "frontend/Dockerfile.playwright",
+      "kind": "dockerfile",
+      "status": "partial"
+    },
+    {
+      "file": "frontend/package.json",
+      "kind": "packaging",
+      "status": "inventory_only"
+    },
+    {
+      "file": "package.json",
+      "kind": "packaging",
+      "status": "inventory_only"
+    },
+    {
+      "file": "packages/react-email/package.json",
+      "kind": "packaging",
+      "status": "inventory_only"
+    },
+    {
+      "file": "pyproject.toml",
+      "kind": "packaging",
+      "status": "inventory_only"
+    }
+  ],
+  "source_io_candidates": [
+    {
+      "name": "Returned value",
+      "kind": "external_output",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 38,
+          "end_line": 42
+        }
+      ],
+      "status": "static_io_candidate",
+      "runtime_observed": false
+    }
+  ],
+  "source_integration_candidates": [],
+  "coverage": {
+    "configuration_files_considered": 25,
+    "launch_contexts": 3,
+    "container_build_recipes": 2,
+    "declared_resources": 14,
+    "network_declarations": 0,
+    "declared_relationship_candidates": 7,
+    "source_io_candidates": 1,
+    "source_integration_candidates": 0,
+    "warnings": 0
+  },
+  "warnings": [],
+  "limitations": [
+    "This model contains static configuration declarations only. No live runtime, cloud, network or resource verification.",
+    "Dockerfile FROM/EXPOSE/CMD/ENTRYPOINT do not establish runtime deployment, availability or public exposure.",
+    "Compose files are inspected independently; overrides, profiles, environment interpolation, includes and YAML merges are not evaluated.",
+    "Kubernetes selector/backend matches are candidates in the same declared namespace (including both unspecified); manifests may target different clusters or namespaces.",
+    "Only a bounded subset of simple Dockerfile, Compose and Kubernetes constructs is parsed; CI, Helm templates, Terraform and other configuration are inventory-only or unsupported.",
+    "Ignored, hidden or missing files may omit infrastructure evidence. Absence of a declaration is not proof that nothing is deployed.",
+    "Logical components are not presumed to be individually deployed. Entry-point ownership is based on indexed source functions only.",
+    "Integration candidates use recognized lexical calls through indexed imports; lazy clients, name shadowing, indirect calls and runtime destinations are not verified.",
+    "No environment values, Secret/ConfigMap payloads, commands, manifest text or data-flow location expressions are serialized."
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Full Stack FastAPI Template",
+  "evidence_snapshot": {
+    "ingested_file_digest": "e1a33df0155cb5536a8e670095ed813e884d605e921b481cf0453bdc725ba915",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "renderer": "Graphviz",
+  "graphviz_path": "dot",
+  "runtime_verified": false,
+  "views": [
+    {
+      "view_id": "system_context",
+      "title": "System context",
+      "counts": {
+        "nodes": 6,
+        "edges": 5,
+        "groups": 3
+      },
+      "files": {
+        "dot": "system_context.dot",
+        "svg": "system_context.svg",
+        "png": "system_context.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 1089.68,
+        "height": 512.68
+      },
+      "embedded_icons": 6,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 2179,
+        "height": 1025,
+        "dpi": 144
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "application_architecture",
+      "title": "Application architecture",
+      "counts": {
+        "nodes": 23,
+        "edges": 0,
+        "groups": 3
+      },
+      "files": {
+        "dot": "application_architecture.dot",
+        "svg": "application_architecture.svg",
+        "png": "application_architecture.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 414.68,
+        "height": 2984.68
+      },
+      "embedded_icons": 78,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 829,
+        "height": 5969,
+        "dpi": 144
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "data_flow",
+      "title": "Data flow",
+      "counts": {
+        "nodes": 4,
+        "edges": 3,
+        "groups": 3
+      },
+      "files": {
+        "dot": "data_flow.dot",
+        "svg": "data_flow.svg",
+        "png": "data_flow.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 721.68,
+        "height": 526.68
+      },
+      "embedded_icons": 4,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1443,
+        "height": 1053,
+        "dpi": 144
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "workflow_detail",
+      "title": "Detailed operation workflow",
+      "counts": {
+        "nodes": 8,
+        "edges": 7,
+        "groups": 0
+      },
+      "files": {
+        "dot": "workflow_detail.dot",
+        "svg": "workflow_detail.svg",
+        "png": "workflow_detail.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 561.18,
+        "height": 616.68
+      },
+      "embedded_icons": 8,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 1122,
+        "height": 1233,
+        "dpi": 144
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "deployment_architecture",
+      "title": "Declared deployment architecture",
+      "counts": {
+        "nodes": 16,
+        "edges": 7,
+        "groups": 4
+      },
+      "files": {
+        "dot": "deployment_architecture.dot",
+        "svg": "deployment_architecture.svg",
+        "png": "deployment_architecture.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 1104.68,
+        "height": 1241.68
+      },
+      "embedded_icons": 19,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 2209,
+        "height": 2483,
+        "dpi": 144
+      },
+      "status": "rendered"
+    },
+    {
+      "view_id": "technology_stack",
+      "title": "Technology stack",
+      "counts": {
+        "nodes": 15,
+        "edges": 0,
+        "groups": 5
+      },
+      "files": {
+        "dot": "technology_stack.dot",
+        "svg": "technology_stack.svg",
+        "png": "technology_stack.png"
+      },
+      "warnings": [],
+      "svg_points": {
+        "width": 1885.68,
+        "height": 347.68
+      },
+      "embedded_icons": 15,
+      "graph_elements_verified": true,
+      "png_pixels": {
+        "width": 3771,
+        "height": 695,
+        "dpi": 144
+      },
+      "status": "rendered"
+    }
+  ],
+  "icon_inventory": {
+    "application": {
+      "path": "icons/application.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "application"
+    },
+    "terminal": {
+      "path": "icons/terminal.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "terminal"
+    },
+    "code": {
+      "path": "icons/code.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "code"
+    },
+    "python-package": {
+      "path": "icons/python-package.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "package"
+    },
+    "logs": {
+      "path": "icons/logs.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "logs"
+    },
+    "tools": {
+      "path": "icons/tools.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "tools"
+    },
+    "fastapi": {
+      "path": "icons/fastapi.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "application"
+    },
+    "component": {
+      "path": "icons/component.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "component"
+    },
+    "sqlalchemy": {
+      "path": "icons/sqlalchemy.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "database"
+    },
+    "starlette": {
+      "path": "icons/starlette.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "component"
+    },
+    "cli": {
+      "path": "icons/cli.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "terminal"
+    },
+    "processing": {
+      "path": "icons/processing.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "processing"
+    },
+    "decision": {
+      "path": "icons/decision.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "decision"
+    },
+    "container": {
+      "path": "icons/container.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "container"
+    },
+    "traefik": {
+      "path": "icons/traefik.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "network"
+    },
+    "postgresql": {
+      "path": "icons/postgresql.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "database"
+    },
+    "docker": {
+      "path": "icons/docker.png",
+      "origin": "original_generic_pictogram",
+      "generic_category": "container"
+    }
+  },
+  "omitted_views": [],
+  "limitations": [
+    "Static architecture evidence, not a runtime trace.",
+    "Icons are original generic role pictograms unless supplied locally by the user.",
+    "Card labels are compact; full node descriptions and all refs are retained in node_explanations.json.",
+    "Large graphs may be skipped or exported as SVG only to bound resource usage."
+  ]
+}

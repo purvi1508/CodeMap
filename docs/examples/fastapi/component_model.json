@@ -1,0 +1,1889 @@
+{
+  "schema_version": "1.0",
+  "evidence_snapshot": {
+    "ingested_file_digest": "e1a33df0155cb5536a8e670095ed813e884d605e921b481cf0453bdc725ba915",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "grouping": {
+    "method": "deterministic_module_grouping",
+    "note": "Offline module/package grouping; descriptions reuse unverified summaries.",
+    "semantic_claims_verified": false,
+    "complete_module_ownership": true
+  },
+  "system_type": {
+    "label": "Web/API application candidate",
+    "status": "framework_interface_import_candidate",
+    "reason": "Recognized web application interface imports (WSGI/ASGI and routing, or an application constructor). These support a web-interface candidate; invocation and live deployment are not verified.",
+    "source_refs": [
+      {
+        "file": "backend/app/main.py",
+        "start_line": 4,
+        "end_line": 4
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "C_37077a3d618d94a1",
+      "title": "Env",
+      "responsibility": "1 indexed module(s); 3 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.env"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/env.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/env.py::get_url@33",
+        "backend/app/alembic/env.py::run_migrations_offline@37",
+        "backend/app/alembic/env.py::run_migrations_online@58"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_0d613ef2be8533b2",
+      "title": "1A31Ce608336 Add Cascade Delete Relationships",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.versions.1a31ce608336_add_cascade_delete_relationships"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py::downgrade@30",
+        "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py::upgrade@20"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_afa891a7ecaf63a2",
+      "title": "9C0A54914C78 Add Max Length For String Varchar",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.versions.9c0a54914c78_add_max_length_for_string_varchar_"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py::downgrade@46",
+        "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py::upgrade@20"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_1ce8ed283e4d7900",
+      "title": "D98Dd8Ec85A3 Edit Replace Id Integers In All Models",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.versions.d98dd8ec85a3_edit_replace_id_integers_in_all_models_"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py::downgrade@57",
+        "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py::upgrade@21"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_d90980e593eeb59e",
+      "title": "E2412789C190 Initialize Models",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.versions.e2412789c190_initialize_models"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/versions/e2412789c190_initialize_models.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/versions/e2412789c190_initialize_models.py::downgrade@49",
+        "backend/app/alembic/versions/e2412789c190_initialize_models.py::upgrade@19"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_c8221744c0216c72",
+      "title": "Fe56Fa70289E Add Created At To User And Item",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.alembic.versions.fe56fa70289e_add_created_at_to_user_and_item"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py"
+      ],
+      "function_ids": [
+        "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py::downgrade@27",
+        "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py::upgrade@20"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_cf7ac2f4645d0b72",
+      "title": "Main",
+      "responsibility": "1 indexed module(s); 0 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.api.main"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/main.py"
+      ],
+      "function_ids": [],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_5c21dd224920c891",
+      "title": "Items",
+      "responsibility": "1 indexed module(s); 5 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.api.routes.items"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/routes/items.py"
+      ],
+      "function_ids": [
+        "backend/app/api/routes/items.py::create_item@62",
+        "backend/app/api/routes/items.py::delete_item@100",
+        "backend/app/api/routes/items.py::read_item@49",
+        "backend/app/api/routes/items.py::read_items@14",
+        "backend/app/api/routes/items.py::update_item@76"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_3ca9f1dcd0989f9d",
+      "title": "Login",
+      "responsibility": "1 indexed module(s); 5 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.api.routes.login"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/routes/login.py"
+      ],
+      "function_ids": [
+        "backend/app/api/routes/login.py::login_access_token@24",
+        "backend/app/api/routes/login.py::recover_password@54",
+        "backend/app/api/routes/login.py::recover_password_html_content@105",
+        "backend/app/api/routes/login.py::reset_password@78",
+        "backend/app/api/routes/login.py::test_token@46"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_10dd6e78d132f48d",
+      "title": "Private",
+      "responsibility": "1 indexed module(s); 1 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.api.routes.private"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/routes/private.py"
+      ],
+      "function_ids": [
+        "backend/app/api/routes/private.py::create_user@24"
+      ],
+      "class_ids": [
+        "backend/app/api/routes/private.py::PrivateUserCreate@16"
+      ],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_80c1edb88d780008",
+      "title": "Users",
+      "responsibility": "1 indexed module(s); 10 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.api.routes.users"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/routes/users.py"
+      ],
+      "function_ids": [
+        "backend/app/api/routes/users.py::create_user@57",
+        "backend/app/api/routes/users.py::delete_user@215",
+        "backend/app/api/routes/users.py::delete_user_me@133",
+        "backend/app/api/routes/users.py::read_user_by_id@163",
+        "backend/app/api/routes/users.py::read_user_me@125",
+        "backend/app/api/routes/users.py::read_users@37",
+        "backend/app/api/routes/users.py::register_user@147",
+        "backend/app/api/routes/users.py::update_password_me@104",
+        "backend/app/api/routes/users.py::update_user@187",
+        "backend/app/api/routes/users.py::update_user_me@82"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_ff8918f4833ef22e",
+      "title": "Utils",
+      "responsibility": "1 indexed module(s); 2 function(s). Role suggested by the name 'utils'; not verified.",
+      "role": "utilities",
+      "module_ids": [
+        "backend.app.api.routes.utils"
+      ],
+      "icon_key": "tools",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/api/routes/utils.py"
+      ],
+      "function_ids": [
+        "backend/app/api/routes/utils.py::health_check@30",
+        "backend/app/api/routes/utils.py::test_email@16"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_b97bd1b5762b06f0",
+      "title": "Config",
+      "responsibility": "1 indexed module(s); 5 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.core.config"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/core/config.py"
+      ],
+      "function_ids": [
+        "backend/app/core/config.py::Settings._check_default_secret@68",
+        "backend/app/core/config.py::Settings._enforce_non_default_secrets@80",
+        "backend/app/core/config.py::Settings._set_default_emails_from@52",
+        "backend/app/core/config.py::Settings._use_psycopg_driver@35",
+        "backend/app/core/config.py::Settings.emails_enabled@61"
+      ],
+      "class_ids": [
+        "backend/app/core/config.py::Settings@15"
+      ],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_99c134a68740c1f8",
+      "title": "Db",
+      "responsibility": "1 indexed module(s); 1 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.core.db"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/core/db.py"
+      ],
+      "function_ids": [
+        "backend/app/core/db.py::init_db@15"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_ec0e921090f52959",
+      "title": "Security",
+      "responsibility": "1 indexed module(s); 3 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.core.security"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/core/security.py"
+      ],
+      "function_ids": [
+        "backend/app/core/security.py::create_access_token@22",
+        "backend/app/core/security.py::get_password_hash@35",
+        "backend/app/core/security.py::verify_password@29"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_a41e8ab9e3984837",
+      "title": "Crud",
+      "responsibility": "1 indexed module(s); 5 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.crud"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/crud.py"
+      ],
+      "function_ids": [
+        "backend/app/crud.py::authenticate@45",
+        "backend/app/crud.py::create_item@63",
+        "backend/app/crud.py::create_user@10",
+        "backend/app/crud.py::get_user_by_email@34",
+        "backend/app/crud.py::update_user@20"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_803c3e657e76a834",
+      "title": "Initial Data",
+      "responsibility": "1 indexed module(s); 2 function(s). Responsibility not established.",
+      "role": "interface",
+      "module_ids": [
+        "backend.app.initial_data"
+      ],
+      "icon_key": "terminal",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "contains_entry_point",
+      "files": [
+        "backend/app/initial_data.py"
+      ],
+      "function_ids": [
+        "backend/app/initial_data.py::init@11",
+        "backend/app/initial_data.py::main@16"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [
+        "backend/app/initial_data.py::main@16"
+      ],
+      "reachable_function_ids": [
+        "backend/app/initial_data.py::init@11",
+        "backend/app/initial_data.py::main@16"
+      ],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_3542f4b5ebd7d6b2",
+      "title": "Main",
+      "responsibility": "1 indexed module(s); 1 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.main"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/main.py"
+      ],
+      "function_ids": [
+        "backend/app/main.py::custom_generate_unique_id@14"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_75ce2b3241fb2224",
+      "title": "Models",
+      "responsibility": "1 indexed module(s); 1 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "backend.app.models"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/models.py"
+      ],
+      "function_ids": [
+        "backend/app/models.py::get_datetime_utc@8"
+      ],
+      "class_ids": [
+        "backend/app/models.py::Item@87",
+        "backend/app/models.py::ItemBase@70",
+        "backend/app/models.py::ItemCreate@76",
+        "backend/app/models.py::ItemPublic@97",
+        "backend/app/models.py::ItemUpdate@81",
+        "backend/app/models.py::ItemsPublic@103",
+        "backend/app/models.py::Message@109",
+        "backend/app/models.py::NewPassword@124",
+        "backend/app/models.py::Token@114",
+        "backend/app/models.py::TokenPayload@120",
+        "backend/app/models.py::UpdatePassword@45",
+        "backend/app/models.py::User@51",
+        "backend/app/models.py::UserBase@13",
+        "backend/app/models.py::UserCreate@21",
+        "backend/app/models.py::UserPublic@59",
+        "backend/app/models.py::UserRegister@25",
+        "backend/app/models.py::UserUpdate@32",
+        "backend/app/models.py::UserUpdateMe@40",
+        "backend/app/models.py::UsersPublic@64"
+      ],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_0c3f90aeea2c7321",
+      "title": "Utils",
+      "responsibility": "1 indexed module(s); 7 function(s). Role suggested by the name 'utils'; not verified.",
+      "role": "utilities",
+      "module_ids": [
+        "backend.app.utils"
+      ],
+      "icon_key": "tools",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "backend/app/utils.py"
+      ],
+      "function_ids": [
+        "backend/app/utils.py::generate_new_account_email@87",
+        "backend/app/utils.py::generate_password_reset_token@105",
+        "backend/app/utils.py::generate_reset_password_email@70",
+        "backend/app/utils.py::generate_test_email@60",
+        "backend/app/utils.py::render_email_template@25",
+        "backend/app/utils.py::send_email@34",
+        "backend/app/utils.py::verify_password_reset_token@118"
+      ],
+      "class_ids": [
+        "backend/app/utils.py::EmailData@20"
+      ],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_f1d4b062e8fd98db",
+      "title": "Post Gen Project",
+      "responsibility": "1 indexed module(s); 0 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "hooks.post_gen_project"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "hooks/post_gen_project.py"
+      ],
+      "function_ids": [],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_131f363390538368",
+      "title": "Add Latest Release Date",
+      "responsibility": "1 indexed module(s); 1 function(s). Responsibility not established.",
+      "role": "interface",
+      "module_ids": [
+        "scripts.add_latest_release_date"
+      ],
+      "icon_key": "terminal",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "contains_entry_point",
+      "files": [
+        "scripts/add_latest_release_date.py"
+      ],
+      "function_ids": [
+        "scripts/add_latest_release_date.py::main@11"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [
+        "scripts/add_latest_release_date.py::main@11"
+      ],
+      "reachable_function_ids": [
+        "scripts/add_latest_release_date.py::main@11"
+      ],
+      "member_function_summaries": []
+    },
+    {
+      "id": "C_0c25e8d21e8042c4",
+      "title": "Prepare Release",
+      "responsibility": "1 indexed module(s); 9 function(s). Responsibility not established.",
+      "role": "unknown",
+      "module_ids": [
+        "scripts.prepare_release"
+      ],
+      "icon_key": "component",
+      "classification_origin": "deterministic_module_grouping",
+      "description_verified": false,
+      "scope": "not_reached_by_resolved_entry_calls",
+      "files": [
+        "scripts/prepare_release.py"
+      ],
+      "function_ids": [
+        "scripts/prepare_release.py::bump_version@33",
+        "scripts/prepare_release.py::current_version@134",
+        "scripts/prepare_release.py::get_current_version@26",
+        "scripts/prepare_release.py::get_release_notes_body@72",
+        "scripts/prepare_release.py::parse_version@19",
+        "scripts/prepare_release.py::prepare@104",
+        "scripts/prepare_release.py::prepare_release@91",
+        "scripts/prepare_release.py::release_notes@154",
+        "scripts/prepare_release.py::update_release_notes@42"
+      ],
+      "class_ids": [],
+      "entry_function_ids": [],
+      "reachable_function_ids": [],
+      "member_function_summaries": []
+    }
+  ],
+  "relationships": [],
+  "technology_usage": [
+    {
+      "component_id": "C_0c25e8d21e8042c4",
+      "technology": "Typer",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "scripts/prepare_release.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0c3f90aeea2c7321",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 13,
+          "end_line": 13
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0c3f90aeea2c7321",
+      "technology": "emails",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 7,
+          "end_line": 7
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0c3f90aeea2c7321",
+      "technology": "jinja2",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0c3f90aeea2c7321",
+      "technology": "jwt",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 10,
+          "end_line": 10
+        },
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0c3f90aeea2c7321",
+      "technology": "logging",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/utils.py",
+          "start_line": 1,
+          "end_line": 1
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0d613ef2be8533b2",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0d613ef2be8533b2",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_0d613ef2be8533b2",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_10dd6e78d132f48d",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_10dd6e78d132f48d",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 6,
+          "end_line": 6
+        },
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 7,
+          "end_line": 7
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_10dd6e78d132f48d",
+      "technology": "pydantic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/private.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_1ce8ed283e4d7900",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py",
+          "start_line": 11,
+          "end_line": 11
+        },
+        {
+          "file": "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_1ce8ed283e4d7900",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_1ce8ed283e4d7900",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3542f4b5ebd7d6b2",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/main.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/main.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3542f4b5ebd7d6b2",
+      "technology": "Starlette",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/main.py",
+          "start_line": 6,
+          "end_line": 6
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3542f4b5ebd7d6b2",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/main.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/main.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3542f4b5ebd7d6b2",
+      "technology": "sentry_sdk",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/main.py",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_37077a3d618d94a1",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_37077a3d618d94a1",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_37077a3d618d94a1",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 22,
+          "end_line": 22
+        },
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 23,
+          "end_line": 23
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_37077a3d618d94a1",
+      "technology": "logging",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/env.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3ca9f1dcd0989f9d",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 6,
+          "end_line": 6
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_3ca9f1dcd0989f9d",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 9,
+          "end_line": 9
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 9,
+          "end_line": 9
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 13,
+          "end_line": 13
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 13,
+          "end_line": 13
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 9,
+          "end_line": 9
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 10,
+          "end_line": 10
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 13,
+          "end_line": 13
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 11,
+          "end_line": 11
+        },
+        {
+          "file": "backend/app/api/routes/login.py",
+          "start_line": 13,
+          "end_line": 13
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_5c21dd224920c891",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_5c21dd224920c891",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 7,
+          "end_line": 7
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_5c21dd224920c891",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/items.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_75ce2b3241fb2224",
+      "technology": "pydantic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/models.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_75ce2b3241fb2224",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/models.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/models.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/models.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_803c3e657e76a834",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/initial_data.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/initial_data.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_803c3e657e76a834",
+      "technology": "logging",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/initial_data.py",
+          "start_line": 1,
+          "end_line": 1
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_803c3e657e76a834",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/initial_data.py",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_80c1edb88d780008",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_80c1edb88d780008",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 15,
+          "end_line": 15
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 27,
+          "end_line": 27
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 8,
+          "end_line": 8
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 14,
+          "end_line": 14
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 27,
+          "end_line": 27
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 13,
+          "end_line": 13
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 14,
+          "end_line": 14
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_80c1edb88d780008",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/users.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_99c134a68740c1f8",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_99c134a68740c1f8",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "file": "backend/app/core/db.py",
+          "start_line": 1,
+          "end_line": 1
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_a41e8ab9e3984837",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 6,
+          "end_line": 6
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 6,
+          "end_line": 6
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_a41e8ab9e3984837",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/crud.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_afa891a7ecaf63a2",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_afa891a7ecaf63a2",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_afa891a7ecaf63a2",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_b97bd1b5762b06f0",
+      "technology": "pydantic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_b97bd1b5762b06f0",
+      "technology": "pydantic_settings",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 12,
+          "end_line": 12
+        },
+        {
+          "file": "backend/app/core/config.py",
+          "start_line": 12,
+          "end_line": 12
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_c8221744c0216c72",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_c8221744c0216c72",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_c8221744c0216c72",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_cf7ac2f4645d0b72",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 1,
+          "end_line": 1
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_cf7ac2f4645d0b72",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 3,
+          "end_line": 3
+        },
+        {
+          "file": "backend/app/api/main.py",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_d90980e593eeb59e",
+      "technology": "SQLAlchemy",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/e2412789c190_initialize_models.py",
+          "start_line": 8,
+          "end_line": 8
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_d90980e593eeb59e",
+      "technology": "alembic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/e2412789c190_initialize_models.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_d90980e593eeb59e",
+      "technology": "sqlmodel",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/alembic/versions/e2412789c190_initialize_models.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ec0e921090f52959",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/security.py",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ec0e921090f52959",
+      "technology": "jwt",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/security.py",
+          "start_line": 4,
+          "end_line": 4
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ec0e921090f52959",
+      "technology": "pwdlib",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/core/security.py",
+          "start_line": 6,
+          "end_line": 6
+        },
+        {
+          "file": "backend/app/core/security.py",
+          "start_line": 7,
+          "end_line": 7
+        },
+        {
+          "file": "backend/app/core/security.py",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ff8918f4833ef22e",
+      "technology": "FastAPI",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 1,
+          "end_line": 1
+        },
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 1,
+          "end_line": 1
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ff8918f4833ef22e",
+      "technology": "app",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 5,
+          "end_line": 5
+        },
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 6,
+          "end_line": 6
+        },
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 4,
+          "end_line": 4
+        },
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 6,
+          "end_line": 6
+        }
+      ],
+      "runtime_observed": false
+    },
+    {
+      "component_id": "C_ff8918f4833ef22e",
+      "technology": "pydantic",
+      "kind": "observed_import",
+      "source_refs": [
+        {
+          "file": "backend/app/api/routes/utils.py",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ],
+      "runtime_observed": false
+    }
+  ],
+  "coverage": {
+    "module_count": 23,
+    "assigned_modules": 23,
+    "component_count": 23,
+    "components_with_entry_points": 2,
+    "component_relationships": 0,
+    "cross_component_call_sites": 0,
+    "technology_import_relationships": 59
+  },
+  "limitations": [
+    "All module memberships are checked. Semantic descriptions and role assignments remain interpretations.",
+    "Direct static call candidates are not observed runtime interactions; dynamic resolution may be incomplete.",
+    "Import relationships do not imply network communication or deployment.",
+    "Unreachable by resolved calls does not mean unused code.",
+    "Components represent logical code ownership, not deployed services."
+  ]
+}

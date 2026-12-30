@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "project_name": "fastapi-template",
+  "status": "passed_with_warnings",
+  "evidence_snapshot": {
+    "code_model_fingerprint": "2b5232388c0b63868c413772697f3cfdc1acc823a890c350f29fe026f5cf4d93",
+    "unified_graph_fingerprint": "1faaf6c48402646c93558fed7ac290748b1cc49cd9f356e27b46802eb157c66c"
+  },
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "render_artifacts_checked": true,
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "checks": 5,
+    "passed_checks": 4
+  },
+  "checks": [
+    {
+      "check": "language_inventory",
+      "status": "warning",
+      "issue_count": 1
+    },
+    {
+      "check": "unified_graphs",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "architecture_intelligence",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "view_plan",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "render_artifacts",
+      "status": "passed",
+      "issue_count": 0
+    }
+  ],
+  "metrics": {
+    "language_inventory": {
+      "detected_code_files": 125,
+      "parsed_code_files": 120,
+      "unsupported_code_files": 0,
+      "unparsed_supported_files": 5
+    },
+    "unified_graphs": {
+      "import_observations": 1009,
+      "resolved_import_candidates": 46,
+      "standard_library_imports": 40,
+      "unresolved_imports": 923,
+      "call_observations": 1009,
+      "resolved_call_candidates": 24,
+      "unresolved_calls": 985
+    },
+    "architecture_intelligence": {
+      "modules": 120,
+      "symbols": 595,
+      "components": 13,
+      "component_relationships": 1,
+      "entry_point_candidates": 4,
+      "technologies": 8,
+      "technology_usage_links": 13,
+      "integration_candidates": 1,
+      "matched_integration_call_observations": 1,
+      "resolved_import_candidates": 46,
+      "resolved_call_candidates": 24,
+      "unresolved_imports": 923,
+      "unresolved_calls": 985
+    },
+    "view_plan": {
+      "total_pages": 86,
+      "requested_pages": 7,
+      "retained_without_render": 79
+    },
+    "render_artifacts": {
+      "planned_views": 7,
+      "manifest_views": 7,
+      "verified_view_artifact_sets": 7,
+      "portable_svgs": 7,
+      "verified_pngs": 7,
+      "budget_skipped_views": 0,
+      "total_saved_pages": 86
+    }
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "stage": "language_inventory",
+      "code": "partial_coverage",
+      "message": "Some detected source files were not parsed."
+    }
+  ],
+  "verified_artifacts": [
+    {
+      "view_id": "components_0001",
+      "kind": "svg",
+      "file": "components_0001.svg",
+      "size_bytes": 94146,
+      "sha256": "b2b7a51ffb87541fa36fbc0742aa44b0171b1faba6aca8650ceb9ce02762875d"
+    },
+    {
+      "view_id": "components_0001",
+      "kind": "dot",
+      "file": "components_0001.dot",
+      "size_bytes": 13038,
+      "sha256": "cff8b78e94e4db3c9e8c33ca4ace0845276026793bd8beac503ef87632350654"
+    },
+    {
+      "view_id": "components_0001",
+      "kind": "png",
+      "file": "components_0001.png",
+      "size_bytes": 205225,
+      "sha256": "7f205a8d189a9542b594390e7d48ad6ab60dfe7bbaf69eda69d28feac3942e3c"
+    },
+    {
+      "view_id": "technologies_0001",
+      "kind": "svg",
+      "file": "technologies_0001.svg",
+      "size_bytes": 117021,
+      "sha256": "3ebf95ad20718c2135445bdf1ace0e351762e9e416e50e25cc22e156f64bc7ab"
+    },
+    {
+      "view_id": "technologies_0001",
+      "kind": "dot",
+      "file": "technologies_0001.dot",
+      "size_bytes": 18193,
+      "sha256": "bf04ef638364a761d86d59a80fe335c46ace815344858e11d13f303d91082c84"
+    },
+    {
+      "view_id": "technologies_0001",
+      "kind": "png",
+      "file": "technologies_0001.png",
+      "size_bytes": 292801,
+      "sha256": "9f8f4d924502438f82f65d79061462e2dfc50fe3ac900d4718d0c5085d6e72e8"
+    },
+    {
+      "view_id": "integrations_0001",
+      "kind": "svg",
+      "file": "integrations_0001.svg",
+      "size_bytes": 15979,
+      "sha256": "076c9042d155150fceb1ff85a923dc26073ea41dc65c8f131bdb17e20d36298a"
+    },
+    {
+      "view_id": "integrations_0001",
+      "kind": "dot",
+      "file": "integrations_0001.dot",
+      "size_bytes": 3332,
+      "sha256": "a1e60a38bcaef9541158a151e2b26b08c10fbf99ebd0d4f99f7e169f5ae75a2d"
+    },
+    {
+      "view_id": "integrations_0001",
+      "kind": "png",
+      "file": "integrations_0001.png",
+      "size_bytes": 57199,
+      "sha256": "b223aa1d54019a1224b1c976cf7809bc667b4594140f3d880362eaf42ab73ac8"
+    },
+    {
+      "view_id": "entry_points_0001",
+      "kind": "svg",
+      "file": "entry_points_0001.svg",
+      "size_bytes": 50275,
+      "sha256": "b9355dff0fc7048098d5b62ae33854d28d60829eafc3fbc85ac5392e2d412ed7"
+    },
+    {
+      "view_id": "entry_points_0001",
+      "kind": "dot",
+      "file": "entry_points_0001.dot",
+      "size_bytes": 8310,
+      "sha256": "431c78d195a6db068d6c97eb1827828f3287af6f0e55cc03140b962e8f6baa3f"
+    },
+    {
+      "view_id": "entry_points_0001",
+      "kind": "png",
+      "file": "entry_points_0001.png",
+      "size_bytes": 120232,
+      "sha256": "0b40b44966762283d550480abf05ca702a1d928304fc59bb25d76e7a8e09c4b5"
+    },
+    {
+      "view_id": "dependencies_0001",
+      "kind": "svg",
+      "file": "dependencies_0001.svg",
+      "size_bytes": 168759,
+      "sha256": "5c2bac2427499b9b7f0008ed483879f691f480847d28dc455cee0bf16dee03fb"
+    },
+    {
+      "view_id": "dependencies_0001",
+      "kind": "dot",
+      "file": "dependencies_0001.dot",
+      "size_bytes": 24890,
+      "sha256": "d0fa4ae9ed9b0b7587b83b833af4ef812d23e7d3f5657c3873aee082e0cb81a9"
+    },
+    {
+      "view_id": "dependencies_0001",
+      "kind": "png",
+      "file": "dependencies_0001.png",
+      "size_bytes": 516233,
+      "sha256": "f6053529f90b6ddb0355877be38ec049ca8ce10047abc4d889dd9f0aedfe0ea5"
+    },
+    {
+      "view_id": "module_calls_0001",
+      "kind": "svg",
+      "file": "module_calls_0001.svg",
+      "size_bytes": 163891,
+      "sha256": "8010c3741079042004fb3eb47c944c21ae406a7eabbb9c949d378b65e5abd011"
+    },
+    {
+      "view_id": "module_calls_0001",
+      "kind": "dot",
+      "file": "module_calls_0001.dot",
+      "size_bytes": 23520,
+      "sha256": "5594f3dde5155bc1ffd0cb1dd18e2eeebceb9151655a0d28e25ab0047da15bec"
+    },
+    {
+      "view_id": "module_calls_0001",
+      "kind": "png",
+      "file": "module_calls_0001.png",
+      "size_bytes": 420764,
+      "sha256": "c90f3efe0614afbb4ca078746ae00629a5d179c3612f9439bb971dd563fb7bd8"
+    },
+    {
+      "view_id": "call_graph_0001",
+      "kind": "svg",
+      "file": "call_graph_0001.svg",
+      "size_bytes": 161905,
+      "sha256": "7e7ff54b4570ef6902b3933f1ef5dab82208e0533bb0cdae7fb6cf144312b75d"
+    },
+    {
+      "view_id": "call_graph_0001",
+      "kind": "dot",
+      "file": "call_graph_0001.dot",
+      "size_bytes": 23946,
+      "sha256": "ed376b975c18283d3140b3130ed9e088c97ac7590a66226e325830893639119d"
+    },
+    {
+      "view_id": "call_graph_0001",
+      "kind": "png",
+      "file": "call_graph_0001.png",
+      "size_bytes": 655566,
+      "sha256": "f77d7c0babf2eaad64a04acd9f314c73feac37c48d5699e35e7b23fecf34c98a"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.json",
+      "size_bytes": 467790,
+      "sha256": "b9d91103340859be348c5e83b99b1f60c3cfefa75b415e975c7908e810431e5b"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.md",
+      "size_bytes": 47119,
+      "sha256": "adbfa15822f6f322ee8dc3116d4bd05a5fae703d1b0f2d7de236aef162c67f2f"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "render_manifest.json",
+      "size_bytes": 7458,
+      "sha256": "6e0179a257ad77f310ec3a00369619e5b374ae1bb4d9a20ca1ed1465778d8f60"
+    }
+  ],
+  "limitations": [
+    "Static consistency against the ingested code model; no runtime or remote repository verification.",
+    "Only the five registered language families are classified; coverage is limited to ingested files.",
+    "Component grouping, technology and integration candidates are not proven runtime architecture.",
+    "Python-specific control/data flow, design patterns, function summaries and deployment analysis are not generated on this route.",
+    "All pages are validated against rebuilt plans; only requested image pages are audited.",
+    "PNG decoding and dimensions are checked, not pixel equivalence to SVG or aesthetic quality."
+  ],
+  "architecture_mode": "unified"
+}

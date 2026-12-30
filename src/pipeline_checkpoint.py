@@ -96,6 +96,8 @@ def fingerprint(config):
         "LLM_PROVIDER", "LLM_MODEL", "LLM_BASE_URL", "OPENAI_MODEL", "OPENAI_BASE_URL",
         "GROQ_MODEL", "XAI_MODEL", "GROK_MODEL", "LLM_MAX_INPUT_TOKENS",
         "LLM_MAX_OUTPUT_TOKENS", "LLM_TPM_LIMIT", "LLM_RPM_LIMIT",
+        "LLM_SUMMARY_WORKERS", "LLM_SUMMARY_TOKENS_PER_FUNCTION",
+        "LLM_SUMMARY_MAX_RECOVERY_CALLS",
     )}
     # Resume only with the same implementation, not after modifying pipeline
     # code or changing Python AST behavior across Python releases.
@@ -379,6 +381,7 @@ class CheckpointStore:
                 if (project.fingerprint() != state.code_model_fingerprint or
                         project.coverage != state.language_coverage):
                     raise ValueError("Language model changed since the committed analysis; resume refused")
+                state.project_model = project
                 state.analysis = prepare_python_analysis(ingestion, project, focus=self.config.focus)
         elif self.identity is not None:
             raise ValueError("Checkpoint source exists without completed ingestion")

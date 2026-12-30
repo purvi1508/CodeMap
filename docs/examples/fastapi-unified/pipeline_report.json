@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "project_name": "fastapi-template",
+  "pipeline_status": "success_with_warnings",
+  "exit_code": 0,
+  "engine": "langgraph",
+  "offline": true,
+  "elapsed_seconds": 9.33,
+  "requested_architecture_mode": "auto",
+  "architecture_mode": "unified",
+  "expected_stage_count": 7,
+  "checkpoint_enabled": false,
+  "resumed_stages": [],
+  "checkpointed_stages": [],
+  "completed_stages": [
+    "ingest",
+    "unified_inventory",
+    "unified_graphs",
+    "unified_intelligence",
+    "unified_plan",
+    "unified_render",
+    "unified_validate"
+  ],
+  "stopped_at_stage": null,
+  "stage_trace": [
+    {
+      "stage": "ingest",
+      "status": "completed",
+      "elapsed_seconds": 0.174
+    },
+    {
+      "stage": "unified_inventory",
+      "status": "completed",
+      "elapsed_seconds": 0.673
+    },
+    {
+      "stage": "unified_graphs",
+      "status": "completed",
+      "elapsed_seconds": 0.591
+    },
+    {
+      "stage": "unified_intelligence",
+      "status": "completed",
+      "elapsed_seconds": 0.916
+    },
+    {
+      "stage": "unified_plan",
+      "status": "completed",
+      "elapsed_seconds": 2.519
+    },
+    {
+      "stage": "unified_render",
+      "status": "completed",
+      "elapsed_seconds": 3.117
+    },
+    {
+      "stage": "unified_validate",
+      "status": "completed",
+      "elapsed_seconds": 1.262
+    }
+  ],
+  "recovery_events": [],
+  "semantic_refinement_attempts": 0,
+  "render_recovery_attempts": 0,
+  "quality_status": "passed_with_warnings",
+  "summary_coverage": {
+    "mode": "not_supported_on_unified_route",
+    "expected": null,
+    "valid": null,
+    "missing": null
+  },
+  "language_coverage": {
+    "detected_code_files": 125,
+    "parsed_code_files": 120,
+    "unsupported_code_files": 0,
+    "unparsed_supported_files": 5,
+    "other_ingested_files": 74,
+    "languages": {
+      "python": {
+        "detected_files": 28,
+        "parsed_files": 23,
+        "adapter_registered": true,
+        "file_statuses": {
+          "empty_source": 4,
+          "not_indexed": 0,
+          "parse_error": 1,
+          "parsed": 23,
+          "unavailable_source": 0,
+          "unsupported_language": 0
+        }
+      },
+      "typescript": {
+        "detected_files": 97,
+        "parsed_files": 97,
+        "adapter_registered": true,
+        "file_statuses": {
+          "empty_source": 0,
+          "not_indexed": 0,
+          "parse_error": 0,
+          "parsed": 97,
+          "unavailable_source": 0,
+          "unsupported_language": 0
+        }
+      }
+    }
+  },
+  "code_model_fingerprint": "2b5232388c0b63868c413772697f3cfdc1acc823a890c350f29fe026f5cf4d93",
+  "architecture_language_scope": [
+    "python",
+    "typescript"
+  ],
+  "render_requested_count": 7,
+  "planned_summary_calls": 0,
+  "oversized_functions": 0,
+  "warnings": [
+    "Incomplete language coverage; inspect code_model.json and install requirements-languages.txt."
+  ],
+  "partial_reasons": [],
+  "view_count": 86,
+  "rendered_architecture_pngs": 7,
+  "focal_function_id": null
+}

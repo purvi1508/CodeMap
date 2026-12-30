@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.3",
+  "engine": "langgraph",
+  "completed": true,
+  "requested_architecture_mode": "python",
+  "architecture_mode": "python",
+  "state": {
+    "completed_stages": [
+      "ingest",
+      "analyze",
+      "structural",
+      "summaries",
+      "patterns",
+      "evidence",
+      "profile",
+      "component",
+      "workflow",
+      "dataflow",
+      "deployment",
+      "plan",
+      "render",
+      "validate"
+    ],
+    "architecture_mode": "python",
+    "last_completed_stage": "validate",
+    "quality_status": "passed",
+    "warning_count": 2,
+    "partial_count": 0,
+    "needs_dataflow_refinement": false,
+    "needs_render_recovery": false,
+    "semantic_refinement_attempts": 0,
+    "render_recovery_attempts": 0,
+    "recovery_events": []
+  },
+  "stopped_at_stage": null,
+  "stage_trace": [
+    {
+      "stage": "ingest",
+      "status": "completed",
+      "elapsed_seconds": 0.176
+    },
+    {
+      "stage": "analyze",
+      "status": "completed",
+      "elapsed_seconds": 0.779
+    },
+    {
+      "stage": "structural",
+      "status": "completed",
+      "elapsed_seconds": 0.017
+    },
+    {
+      "stage": "summaries",
+      "status": "completed",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "stage": "patterns",
+      "status": "completed",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "stage": "evidence",
+      "status": "completed",
+      "elapsed_seconds": 0.074
+    },
+    {
+      "stage": "profile",
+      "status": "completed",
+      "elapsed_seconds": 0.003
+    },
+    {
+      "stage": "component",
+      "status": "completed",
+      "elapsed_seconds": 0.013
+    },
+    {
+      "stage": "workflow",
+      "status": "completed",
+      "elapsed_seconds": 0.073
+    },
+    {
+      "stage": "dataflow",
+      "status": "completed",
+      "elapsed_seconds": 0.066
+    },
+    {
+      "stage": "deployment",
+      "status": "completed",
+      "elapsed_seconds": 0.071
+    },
+    {
+      "stage": "plan",
+      "status": "completed",
+      "elapsed_seconds": 0.022
+    },
+    {
+      "stage": "render",
+      "status": "completed",
+      "elapsed_seconds": 3.422
+    },
+    {
+      "stage": "validate",
+      "status": "completed",
+      "elapsed_seconds": 0.187
+    }
+  ],
+  "durable_resume_supported": false,
+  "checkpoint_enabled": false,
+  "resumed_stages": [],
+  "entry_node": "ingest",
+  "checkpointed_stages": []
+}
