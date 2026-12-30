@@ -212,14 +212,29 @@ def context_view(name,evidence,profile,component,workflow,dataflow,deployment):
                 details={"primary_system_type":primary,"operation_candidates":profile.get("operation_candidates",[]),
                          "deployment_status":deployment["status"]})]
     edges=[]; entries=[]; inputs=[]; outputs=[]; integrations=[]
-    if primary.get("status")=="framework_interface_import_candidate":
+    web_entries=[e for e in evidence.get("entry_points",[]) if e.get("kind") in {"django_route","django_url_include","django_wsgi","django_asgi","fastapi_route","fastapi_websocket","flask_route"}]
+    if primary.get("status")=="framework_interface_import_candidate" or web_entries:
         ident=sid("E",name+":web-interface")
-        loc=refs(primary.get("source_refs"))
-        nodes.append(node(ident,"Web/API interface","entry",subtitle="Framework interface candidate",
+        loc=refs(primary.get("source_refs"),[e.get("source") for e in web_entries])
+        handlers={e["function_id"] for e in web_entries if e.get("function_id")}
+        nodes.append(node(ident,"Web/API interface","entry",subtitle=f"{len(handlers)} indexed handler candidates" if web_entries else "Framework interface candidate",
                           description=primary.get("reason",""),icon="application",
-                          source_refs=loc,status="framework_interface_import_candidate"))
+                          source_refs=loc,status="framework_interface_import_candidate",
+                          details={"entry_declarations":web_entries,"runtime_verified":False}))
         entries.append(ident)
         edges.append(edge(ident,central,"declared_entry","Interface candidate",source_refs=loc))
+    for label,kinds,icon in (("Framework commands",{"click_command","typer_command","django_management_command"},"terminal"),
+                             ("Background tasks",{"celery_task"},"workflow"),
+                             ("Interactive UI modules",{"streamlit_ui_module"},"application")):
+        declarations=[e for e in evidence.get("entry_points",[]) if e.get("kind") in kinds]
+        if declarations:
+            ident=sid("E",name+":"+label)
+            loc=refs([e.get("source") for e in declarations])
+            nodes.append(node(ident,label,"entry",subtitle=f"{len(declarations)} declarations",
+                              description="Static framework declarations; invocation is not observed.",icon=icon,
+                              source_refs=loc,details={"entry_declarations":declarations,"runtime_verified":False}))
+            entries.append(ident)
+            edges.append(edge(ident,central,"declared_entry","Interface candidate",source_refs=loc))
     for launch in deployment.get("launch_contexts",[]):
         ident=sid("E",launch["id"])
         declarations=launch.get("declarations",[])
@@ -313,6 +328,8 @@ def component_node(comp,evidence,profile,component):
                 details={"role":role,"scope":comp.get("scope"),"files":comp.get("files",[]),
                          "function_ids":comp.get("function_ids",[]),"class_ids":comp.get("class_ids",[]),
                          "function_summaries":comp.get("member_function_summaries",[]),
+                         "entry_function_ids":comp.get("entry_function_ids",[]),
+                         "entry_declarations":comp.get("entry_declarations",[]),
                          "matched_pattern_hypotheses":patterns,"all_technology_imports":badges,
                          "description_verified":False},
                 technologies=badges[:3])

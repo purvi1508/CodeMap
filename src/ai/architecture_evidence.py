@@ -220,7 +220,8 @@ def entry_points(index, ingestion):
                                "source": {"file": path, "section": "project.scripts"}})
         except (tomllib.TOMLDecodeError, AttributeError, TypeError):
             continue
-    return points
+    from .framework_entries import find_framework_entries
+    return points + find_framework_entries(index)
 
 
 def pattern_records(index, patterns, classes):
@@ -270,6 +271,8 @@ def build_architecture_evidence(
                for name in sorted(mod.imports)]
     calls = call_records(index)
     pattern_findings = pattern_records(index, patterns, classes)
+    entries = entry_points(index, ingestion)
+    from .framework_entries import entry_coverage, validate_framework_entries
     modules = [{"id": mod.name, "file": mod.path,
                 "function_ids": [f.id for f in mod.functions],
                 "class_ids": [c["id"] for c in classes if c["module"] == mod.name]}
@@ -305,7 +308,8 @@ def build_architecture_evidence(
         "coverage": coverage,
         "files": files, "modules": modules, "classes": classes, "functions": functions,
         "imports": imports, "call_sites": calls,
-        "entry_points": entry_points(index, ingestion),
+        "entry_points": entries,
+        "entry_point_coverage": entry_coverage(entries),
         "pattern_findings": pattern_findings,
         "pattern_summary": {"text": patterns.get("summary", ""), "origin": "llm_inference"},
         "runtime_evidence": {
@@ -322,6 +326,7 @@ def build_architecture_evidence(
             "No full source or configuration contents are stored in this evidence document; summaries may still contain sensitive information.",
         ],
     }
+    document["entry_point_validation"] = validate_framework_entries(document)
     if output_path:
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)

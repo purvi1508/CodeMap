@@ -428,13 +428,17 @@ def launch_contexts(evidence,component):
     """Deduplicate source entry declarations; never call these running processes."""
     groups=defaultdict(list)
     for entry in evidence.get("entry_points",[]):
+        # A request handler or background task is not a process launch.
+        if entry.get("framework") and entry.get("resolution_status") != "bootstrap_declaration":
+            continue
         key=entry.get("function_id") or (entry.get("target"),(entry.get("source") or {}).get("file"))
         groups[key].append(entry)
     contexts=[]
     for entries in groups.values():
         first=entries[0]
         fid=first.get("function_id")
-        owners=[c["id"] for c in component.get("components",[]) if fid and fid in c.get("function_ids",[])]
+        owners=[c["id"] for c in component.get("components",[]) if (fid and fid in c.get("function_ids",[])) or
+                first.get("declaring_module") in c.get("module_ids",[])]
         contexts.append({"id":stable_id("launch",fid or first.get("target"),(first.get("source") or {}).get("file")),
                          "kind":"source_entry_point","function_id":fid,
                          "target":first.get("target"),"component_ids":owners,
@@ -575,7 +579,7 @@ def build_deployment_model(ingestion,evidence,profile,component,*,dataflow=None,
                   "Kubernetes selector/backend matches are candidates in the same declared namespace (including both unspecified); manifests may target different clusters or namespaces.",
                   "Only a bounded subset of simple Dockerfile, Compose and Kubernetes constructs is parsed; CI, Helm templates, Terraform and other configuration are inventory-only or unsupported.",
                   "Ignored, hidden or missing files may omit infrastructure evidence. Absence of a declaration is not proof that nothing is deployed.",
-                  "Logical components are not presumed to be individually deployed. Entry-point ownership is based on indexed source functions only.",
+                  "Logical components are not presumed to be individually deployed. Bootstrap ownership uses declaring modules; other launch ownership uses indexed functions. Request handlers are not process launches.",
                   "Integration candidates use recognized lexical calls through indexed imports; lazy clients, name shadowing, indirect calls and runtime destinations are not verified.",
                   "No environment values, Secret/ConfigMap payloads, commands, manifest text or data-flow location expressions are serialized.",
               ]}

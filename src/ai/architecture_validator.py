@@ -189,6 +189,13 @@ def audit_evidence(report,evidence):
         check_refs(report,stage,[e.get("source")],files,"Entry declaration",required=True)
         if e.get("function_id"):
             report.require(e["function_id"] in funcs,stage,"unknown_entry_function","Entry point references an unknown function")
+    if "entry_point_coverage" in evidence:
+        from .framework_entries import validate_framework_entries
+        try:
+            checked=validate_framework_entries(evidence)
+            report.metrics["framework_entry_points"]={**evidence["entry_point_coverage"],**checked}
+        except ValueError as exc:
+            report.add("error",stage,"framework_entry_integrity",str(exc))
     n_calls=len(evidence.get("call_sites",[]))
     resolved=sum(c.get("status")=="resolved_static_candidate" for c in evidence.get("call_sites",[]))
     report.metrics["source_evidence"]={"indexed_files":len(files),"modules":len(mods),"functions":len(funcs),
@@ -205,6 +212,8 @@ def audit_profile(report,evidence,profile):
     actual=profile.get("profile",{})
     report.require(actual.get("primary_system_type")==primary and actual.get("system_type_candidates")==candidates,
                    stage,"classification_drift","System classification differs from deterministic evidence rules")
+    if "entry_point_coverage" in evidence:
+        report.require(profile.get("entry_points")==evidence.get("entry_points") and profile.get("entry_point_coverage")==evidence["entry_point_coverage"],stage,"entry_inventory_drift","Profile entry declarations differ from source evidence")
     report.require((profile.get("runtime_and_deployment") or {}).get("status")=="not_established",
                    stage,"runtime_claim","Import-based system profile should not establish runtime deployment")
     report.metrics["system_profile"]={"observed_technologies":len(expected),
@@ -218,6 +227,8 @@ def audit_components(report,evidence,profile,component):
     funcs={f["id"]:f for f in evidence.get("functions",[])}
     classes={c["id"]:c for c in evidence.get("classes",[])}
     owner={}
+    from .component_model import reachable_functions
+    roots,reached=reachable_functions(evidence,funcs)
     for c in comps.values():
         member=c.get("module_ids",[])
         for mid in member:
@@ -229,6 +240,13 @@ def audit_components(report,evidence,profile,component):
                        f"Function ownership mismatch for {c['id']}")
         report.require(set(c.get("class_ids",[]))==expected_cls,stage,"class_ownership",
                        f"Class ownership mismatch for {c['id']}")
+        if "entry_point_coverage" in evidence:
+            report.require(set(c.get("entry_function_ids",[]))==expected_fn & roots and
+                           set(c.get("reachable_function_ids",[]))==expected_fn & reached,stage,
+                           "entry_reachability_drift",f"Entry reachability differs for {c['id']}")
+            expected_entries=[e for mid in member for e in evidence.get("entry_points",[]) if e.get("declaring_module")==mid]
+            report.require(c.get("entry_declarations",[])==expected_entries,stage,
+                           "entry_declaration_ownership",f"Entry declarations differ for {c['id']}")
         report.require(set(c.get("files",[]))=={mods[m]["file"] for m in member if m in mods},stage,"file_ownership",
                        f"File ownership mismatch for {c['id']}")
     report.require(set(owner)==set(mods) and component.get("grouping",{}).get("complete_module_ownership") is True,

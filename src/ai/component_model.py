@@ -291,6 +291,10 @@ def assemble_model(evidence, profile, groups, *, method, note):
     package_scripts = packaging_candidates(evidence, modules)
     groups = validate_groups({"components": groups}, modules, package_scripts)
     ownership, components = {}, []
+    declarations_by_module = defaultdict(list)
+    for entry in evidence.get("entry_points", []):
+        if entry.get("declaring_module") in modules:
+            declarations_by_module[entry["declaring_module"]].append(entry)
     for group in groups:
         mids = group["module_ids"]
         cid = stable_id(mids)
@@ -312,6 +316,7 @@ def assemble_model(evidence, profile, groups, *, method, note):
             "scope": scope, "files": [modules[mid]["file"] for mid in mids],
             "function_ids": ids, "class_ids": cls_ids,
             "entry_function_ids": sorted(set(ids) & roots),
+            "entry_declarations": [e for mid in mids for e in declarations_by_module[mid]],
             "reachable_function_ids": sorted(set(ids) & reached),
             "member_function_summaries": [
                 {"function_id": fid, "name": functions[fid].get("qualified_name"),
@@ -383,6 +388,7 @@ def assemble_model(evidence, profile, groups, *, method, note):
             "module_count": len(modules), "assigned_modules": len(ownership),
             "component_count": len(components),
             "components_with_entry_points": sum(c["scope"] == "contains_entry_point" for c in components),
+            "components_with_framework_declarations": sum(bool(c["entry_declarations"]) for c in components),
             "component_relationships": len(links),
             "cross_component_call_sites": sum(r["call_site_count"] for r in links),
             "technology_import_relationships": len(usage),

@@ -173,21 +173,30 @@ def classify_system(evidence, technologies):
         interface_refs = [i["source"] for i in external_imports
                           if (i.get("import_module"), i.get("import_symbol")) in constructors
                           and i.get("source")]
+    web_entries = [e for e in entries if e.get("kind") in {"django_route", "django_url_include", "django_wsgi", "django_asgi", "fastapi_route", "fastapi_websocket", "flask_route"}]
+    if web_entries:
+        interface_refs += [e["source"] for e in web_entries if e.get("source")]
     if interface_refs:
         add("Web/API application candidate", "framework_interface_import_candidate",
-            "Recognized web application interface imports (WSGI/ASGI and routing, or an application constructor). "
-            "These support a web-interface candidate; invocation and live deployment are not verified.",
+            "Recognized web interface imports or framework route/bootstrap declarations. "
+            "Actual URL mounting, invocation and live deployment are not verified.",
             interface_refs)
 
-    if scripts or (guards and categories["command_line"]):
+    cli_entries = [e for e in entries if e.get("kind") in {"click_command","typer_command","django_management_command","django_management_launcher"}]
+    if scripts or cli_entries or (guards and categories["command_line"]):
         add("CLI application", "supported_by_entry_point_evidence",
-            "Package command entry point or runnable main guard plus command-line library import.",
-            [e.get("source") for e in scripts + guards] +
+            "Package command, framework command declaration, or runnable main guard plus command-line library import.",
+            [e.get("source") for e in scripts + guards + cli_entries] +
             [r for t in categories["command_line"] for r in t["source_refs"]])
     elif guards:
         add("Runnable Python script", "supported_by_entry_point_evidence",
             "A Python main guard was found; interface type is not established.",
             [e.get("source") for e in guards])
+    task_entries = [e for e in entries if e.get("kind") == "celery_task"]
+    if task_entries:
+        add("Background task application candidate", "supported_by_entry_point_evidence",
+            "Celery task declarations; worker execution and scheduling are not established.",
+            [e.get("source") for e in task_entries])
     web = {
         "web_framework": "Web/API application candidate",
         "ui_framework": "Interactive web application candidate",
@@ -228,7 +237,10 @@ def operation_candidates(evidence):
                 distances[b] = distances[a] + 1
                 queue.append(b)
     domain = [fid for fid, depth in distances.items() if depth > 0]
-    pool = domain or roots or list(functions)
+    framework_roots = {e.get("function_id") for e in evidence.get("entry_points", [])
+                       if e.get("kind") in {"django_route","fastapi_route","fastapi_websocket","flask_route","celery_task","django_management_command","click_command","typer_command"}
+                       and e.get("function_id") in functions}
+    pool = sorted(set(domain) | framework_roots) if framework_roots else (domain or roots or list(functions))
 
     def score(fid):
         f = functions[fid]
@@ -236,7 +248,7 @@ def operation_candidates(evidence):
         complexity = c if isinstance(c, (float, int)) else 0
         ref = f.get("source") or {}
         loc = max(0, int(ref.get("end_line") or 0) - int(ref.get("start_line") or 0))
-        return (-complexity, distances.get(fid, 999), -loc, fid)
+        return (fid not in framework_roots if framework_roots else False, -complexity, distances.get(fid, 999), -loc, fid)
 
     results = []
     for fid in sorted(pool, key=score)[:5]:
@@ -290,6 +302,7 @@ def build_system_profile(evidence, output_path=None):
         "profile": {"primary_system_type": primary, "system_type_candidates": alternatives,
                     "classification_method": "deterministic_rules_from_imports_and_entry_points"},
         "entry_points": evidence.get("entry_points", []),
+        "entry_point_coverage": evidence.get("entry_point_coverage", {}),
         "operation_candidates": operations,
         "operation_selection_coverage": reachability,
         "technology_stack": technologies,
