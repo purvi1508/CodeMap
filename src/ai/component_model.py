@@ -1,7 +1,7 @@
 """CodeMap Stage 8 — evidence-constrained semantic component identification.
 
 Reads architecture_evidence.json and system_profile.json. With --offline,
-no LLM calls. Otherwise at most one planned semantic grouping request;
+no LLM calls. Larger projects use bounded hierarchical package grouping;
 only module memberships/roles/descriptions come from the model. All links
 come from static evidence, not from the model.
 """
@@ -401,9 +401,27 @@ def build_component_model(evidence, profile, *, offline=False, output_path=None)
     check_inputs(evidence, profile)
     modules, _, _ = get_indexes(evidence)
     package_scripts = packaging_candidates(evidence, modules)
+    hierarchy_audit = None
+    origins = {}
     if offline:
         groups = module_groups(evidence, profile)
         method, note = "deterministic_module_grouping", "Offline module/package grouping; descriptions reuse unverified summaries."
+    elif len(modules) > MAX_SEMANTIC_MODULES:
+        from .component_hierarchy import hierarchical_groups
+        base = module_groups(evidence, profile)
+        try:
+            groups, origins, hierarchy_audit = hierarchical_groups(evidence, profile, base)
+            groups = validate_groups({"components": groups}, modules, package_scripts)
+            fallback = sum(origins.get(stable_id(g["module_ids"])) != "llm_hierarchical_grouping" for g in groups)
+            method = ("deterministic_fallback" if fallback == len(groups) else
+                      "llm_hierarchical_partial" if fallback else "llm_hierarchical_grouping")
+            note = ("Package units preserve all module ownership; semantic descriptions are unverified. "
+                    "Unprocessed or rejected units retain deterministic classifications.")
+        except Exception as exc:
+            print(f"  Hierarchical grouping unavailable ({type(exc).__name__})")
+            groups, origins = base, {}
+            hierarchy_audit = {"error_type": type(exc).__name__}
+            method, note = "deterministic_fallback", "Hierarchical grouping unavailable; module ownership preserved."
     else:
         try:
             raw = semantic_groups(evidence, profile)
@@ -416,6 +434,12 @@ def build_component_model(evidence, profile, *, offline=False, output_path=None)
             groups = module_groups(evidence, profile)
             method, note = "deterministic_fallback", "Semantic grouping unavailable or invalid; inspect terminal diagnostic."
     result = assemble_model(evidence, profile, groups, method=method, note=note)
+    if hierarchy_audit is not None:
+        result["grouping"]["hierarchy"] = hierarchy_audit
+        for component in result["components"]:
+            component["classification_origin"] = origins.get(component["id"], "deterministic_fallback")
+        result["grouping"]["fallback_group_count"] = sum(
+            c["classification_origin"] == "deterministic_fallback" for c in result["components"])
     if output_path:
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -425,7 +449,7 @@ def build_component_model(evidence, profile, *, offline=False, output_path=None)
         print(f"  Component model saved → {path}")
     print("  Grouping:", method)
     for c in result["components"]:
-        print(f"    [{c['role']}] {c['title']} — {', '.join(c['files'])}")
+        print(f"    [{c['role']}] {c['title']} — {len(c['files'])} module file(s)")
     print("  Module ownership:", result["coverage"]["assigned_modules"], "/", result["coverage"]["module_count"])
     print("  Cross-component relationships:", len(result["relationships"]))
     return result

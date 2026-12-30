@@ -473,8 +473,8 @@ def stage_component(state):
     from .ai.component_model import build_component_model
     state.component = build_component_model(state.evidence, state.profile, offline=state.config.offline,
                                            output_path=state.config.codemap / "component_model.json")
-    if state.component.get("grouping", {}).get("method") == "deterministic_fallback":
-        state.warn("Component semantic grouping fell back to deterministic grouping.")
+    if state.component.get("grouping", {}).get("method") in {"deterministic_fallback", "llm_hierarchical_partial"}:
+        state.warn("Component semantic grouping used deterministic fallback for some or all components.")
 
 
 def stage_workflow(state):
