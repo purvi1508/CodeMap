@@ -183,7 +183,7 @@ class CheckpointGraphTests(unittest.TestCase):
             self.assertTrue(list((config.output_root / DIRECTORY / "previous-attempts").glob("*/codemap/incomplete.json")))
             execution = json.loads((config.codemap / "graph_execution.json").read_text())
             self.assertEqual(execution["entry_node"], "profile")
-            self.assertEqual(len(execution["resumed_stages"]), 6)
+            self.assertEqual(len(execution["resumed_stages"]), 5)  # evidence is now before patterns
             self.assertEqual(len(execution["state"]["completed_stages"]), 14)
             self.assertEqual(len(execution["stage_trace"]), 14)
             self.assertTrue(execution["durable_resume_supported"])

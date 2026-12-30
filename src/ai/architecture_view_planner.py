@@ -300,8 +300,10 @@ def component_node(comp,evidence,profile,component):
     badges.sort(key=lambda b:b["name"].casefold())
     patterns=[{"id":p["id"],"name":p.get("name"),"category":p.get("category"),
                "claim":p.get("claim"),"recommendation":p.get("recommendation"),
-               "matched_entity_id":p.get("matched_entity_id"),"verified":False}
-              for p in evidence.get("pattern_findings",[]) if p.get("matched_entity_id") in entity_ids]
+               "matched_entity_id":p.get("matched_entity_id"),"verified":False,
+               "origin":p.get("origin","llm_inference"),"source_refs":p.get("source_refs",[]),
+               "metrics":p.get("metrics",{}),"llm_recommendation":p.get("llm_recommendation")}
+              for p in evidence.get("pattern_findings",[]) if p.get("matched_entity_id") in entity_ids or comp["id"] in p.get("component_ids",[])]
     role=comp.get("role","unknown")
     return node(sid("C",comp["id"]),comp.get("title","Component"),"component",
                 subtitle=comp.get("responsibility",""),icon=comp.get("icon_key","component"),
@@ -670,7 +672,7 @@ def build_architecture_view_plan(evidence,profile,component,workflow,dataflow,de
          "views":views,"omitted_views":omitted,
          "analysis_notes":{"architecture_pattern_hypotheses":profile.get("architecture_style_hints",[]),
                            "unmatched_pattern_hypotheses":[p for p in evidence.get("pattern_findings",[])
-                                                         if not p.get("matched_entity_id")],
+                                                         if not p.get("matched_entity_id") and not p.get("component_ids")],
                            "deployment_warnings":deployment.get("warnings",[])},
          "coverage":{"planned_views":len(views),"overview_views":sum(v["render_policy"]=="overview" for v in views),
                      "drilldown_views":sum(v["render_policy"]=="drilldown" for v in views),

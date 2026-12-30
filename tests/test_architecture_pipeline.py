@@ -110,7 +110,28 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((cfg.diagrams / "class_0.mmd").exists())
             self.assertTrue((cfg.codemap / "function_summary.json").exists())
             self.assertFalse((cfg.codemap / "function_llm_summaries.json").exists())
-            self.assertFalse((cfg.codemap / "pattern_detection.json").exists())
+            pattern_path = cfg.codemap / "pattern_detection.json"
+
+            self.assertTrue(pattern_path.exists())
+
+            pattern_report = json.loads(
+                pattern_path.read_text(encoding="utf-8")
+            )
+
+            self.assertEqual(
+                pattern_report["semantic_review"]["status"],
+                "offline",
+            )
+
+            self.assertEqual(
+                pattern_report["semantic_review"]["attempts"],
+                0,
+            )
+
+            self.assertEqual(
+                pattern_report["validation"]["status"],
+                "passed",
+            )
 
     @unittest.skipUnless(shutil.which("dot"), "Graphviz dot required")
     def test_invalid_focus_stops_before_llm_and_saves_usage(self):

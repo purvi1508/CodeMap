@@ -278,7 +278,7 @@ def build_system_profile(evidence, output_path=None):
     pattern_hints = [
         {"name": p.get("name"), "claim": p.get("claim"),
          "source_pattern_id": p.get("id"), "matched_entity_id": p.get("matched_entity_id"),
-         "origin": "llm_inference", "verified": False}
+         "origin": p.get("origin", "llm_inference"), "verified": False}
         for p in evidence.get("pattern_findings", [])
         if p.get("category") == "architectural_patterns"
     ]
@@ -307,7 +307,7 @@ def build_system_profile(evidence, output_path=None):
             "An observed import is not proof of installation, execution, a deployment, or a service boundary.",
             "System type and capabilities are provisional; mixed repositories may need multiple views.",
             "Operation ranking uses static reachability and complexity, not runtime traces or semantic proof.",
-            "Architecture style hints and operation descriptions are existing LLM interpretations, not verified facts.",
+            "Architecture style hints and operation descriptions are unverified static candidates or model interpretations.",
             "Actual infrastructure will be considered in a later configuration-evidence stage.",
         ],
     }

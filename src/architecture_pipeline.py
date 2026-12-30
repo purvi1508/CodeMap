@@ -417,31 +417,32 @@ def stage_summaries(state):
 
 
 def stage_patterns(state):
+    from .ai.scalable_patterns import build_pattern_report, attach_report, refresh_profile_patterns
     cfg = state.config
-    if cfg.offline:
-        print("  Offline: pattern LLM analysis not requested.")
-        return
-    from .ai import PatternDetector
     path = cfg.codemap / "pattern_detection.json"
-    try:
-        patterns = PatternDetector().detect(state.analysis, output_path=path)
-        if not path.is_file():
-            raise ValueError("Pattern report was not saved.")
-        state.patterns_path = path
-        for label, values in (("Design patterns", patterns.design_patterns),
-                              ("Anti-patterns", patterns.anti_patterns),
-                              ("Architectural patterns", patterns.architectural_patterns)):
-            print(f"  {label}: {len(values)}")
-    except Exception as exc:
-        state.patterns_path = None
-        state.warn(f"Pattern detection unavailable ({type(exc).__name__}); no pattern findings inferred.", partial=True)
+    limit = int(os.getenv("LLM_PATTERN_MAX_CANDIDATES", "24"))
+    max_requests = int(os.getenv("LLM_PATTERN_MAX_CALLS", "4"))
+    report = build_pattern_report(state.evidence, state.component, offline=cfg.offline,
+                                  limit=limit, max_requests=max_requests)
+    attach_report(state.evidence, report)
+    refresh_profile_patterns(state.profile, state.evidence)
+    save_json(path, report)
+    save_json(cfg.codemap / "architecture_evidence.json", state.evidence)
+    save_json(cfg.codemap / "system_profile.json", state.profile)
+    state.patterns_path = path
+    review = report["semantic_review"]
+    print(f"  Static review candidates: {report['coverage']['candidates']}")
+    print(f"  Semantic recommendations: {review['enriched']}/{review['selected']} selected")
+    print(f"  Semantic request attempts: {review['attempts']}/{review['max_requests']}")
+    if review["status"] in {"partial", "fallback"}:
+        state.warn("Some pattern recommendations could not be enriched; static candidates retained.")
 
 
 def stage_evidence(state):
     from .ai.architecture_evidence import build_architecture_evidence
     state.evidence = build_architecture_evidence(
         state.ingestion, state.analysis, summaries_path=state.summaries_path,
-        patterns_path=state.patterns_path,
+        patterns_path=None,
         output_path=state.config.codemap / "architecture_evidence.json")
     # Distinguish intentionally omitted semantic work from invalid/missing
     # requested responses in the downstream source evidence as well.
@@ -595,10 +596,10 @@ STAGES = (
     ("analyze", "Static Analysis", stage_analyze),
     ("structural", "Structural Diagrams", stage_structural),
     ("summaries", "Function Summaries", stage_summaries),
-    ("patterns", "Pattern Detection", stage_patterns),
     ("evidence", "Architecture Evidence", stage_evidence),
     ("profile", "System Profile", stage_profile),
     ("component", "Component Model", stage_component),
+    ("patterns", "Evidence-backed Pattern Review", stage_patterns),
     ("workflow", "Workflow Model", stage_workflow),
     ("dataflow", "Data Flow Model", stage_dataflow),
     ("deployment", "Deployment Model", stage_deployment),
