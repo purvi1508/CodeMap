@@ -1,0 +1,31 @@
+{
+  "attempted_calls": 81,
+  "successful_calls": 75,
+  "failed_calls": 6,
+  "input_tokens": 141569,
+  "output_tokens": 91737,
+  "total_tokens": 233306,
+  "responses_without_usage": 0,
+  "pipeline_status": "partial",
+  "elapsed_seconds": 3743.53,
+  "engine": "langgraph",
+  "previous_committed_usage": {
+    "attempted_calls": 0,
+    "successful_calls": 0,
+    "failed_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "responses_without_usage": 0
+  },
+  "recorded_usage_including_prior_checkpoint": {
+    "attempted_calls": 81,
+    "successful_calls": 75,
+    "failed_calls": 6,
+    "input_tokens": 141569,
+    "output_tokens": 91737,
+    "total_tokens": 233306,
+    "responses_without_usage": 0
+  },
+  "usage_scope": "Top-level counters describe this process. Combined counters include the previous committed prefix but may omit calls in earlier interrupted nodes."
+}

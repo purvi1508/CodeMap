@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "answer_status": "citation_validated",
+  "report_sha256": "6d4e1351a5576786b8d03a6f5511bca057481a1244c676c31b39407a56b45d65",
+  "evidence_records": 14,
+  "context_records": 14,
+  "claims": 3,
+  "requests_attempted": 1,
+  "estimated_input_tokens": 2243,
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "checks": [
+    "explorer_digest_and_link_checks",
+    "deterministic_retrieval_reconstruction",
+    "context_budget",
+    "citation_membership",
+    "scoped_data_citation_kind",
+    "request_accounting"
+  ]
+}

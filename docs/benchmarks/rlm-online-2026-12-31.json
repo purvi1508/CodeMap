@@ -1,0 +1,293 @@
+{
+  "case": "RLM online baseline and repository guide",
+  "run_id": "rlm-live-20261231-151053-099691",
+  "run_date": "2026-12-31",
+  "provenance": {
+    "reported_baseline_provider": "groq",
+    "reported_baseline_model": "openai/gpt-oss-120b",
+    "reported_source_revision": "4073348b1cdaf115f76f70b30d49752de3c31277",
+    "reported_identity_source": "RLM_results.html metadata",
+    "evidence_git_commit": null,
+    "ingested_file_digest": "8c776066661a4a47e7f474ba31c3efdc7fc74e75f91dd037ae0aed7ae219fcf7",
+    "code_model_fingerprint": "1262d9bf0880176c4c7c528905b2c77c429b80458b95a42bee8924c132d20fd6",
+    "guide_html_sha256": "034df4e4759170ccb4ec2f014e4462be2bcbed8c7ad0b2cc876fe106167d1076"
+  },
+  "baseline": {
+    "pipeline_status": "partial",
+    "exit_code": 1,
+    "elapsed_seconds": 3743.53,
+    "completed_stages": 14,
+    "expected_stages": 14,
+    "summary_stage_elapsed_seconds": 3252.075,
+    "language_coverage": {
+      "detected_code_files": 112,
+      "parsed_code_files": 112,
+      "unsupported_code_files": 0,
+      "unparsed_supported_files": 0,
+      "other_ingested_files": 206,
+      "languages": {
+        "python": {
+          "detected_files": 41,
+          "parsed_files": 41,
+          "adapter_registered": true,
+          "file_statuses": {
+            "empty_source": 0,
+            "not_indexed": 0,
+            "parse_error": 0,
+            "parsed": 41,
+            "unavailable_source": 0,
+            "unsupported_language": 0
+          }
+        },
+        "javascript": {
+          "detected_files": 1,
+          "parsed_files": 1,
+          "adapter_registered": true,
+          "file_statuses": {
+            "empty_source": 0,
+            "not_indexed": 0,
+            "parse_error": 0,
+            "parsed": 1,
+            "unavailable_source": 0,
+            "unsupported_language": 0
+          }
+        },
+        "typescript": {
+          "detected_files": 70,
+          "parsed_files": 70,
+          "adapter_registered": true,
+          "file_statuses": {
+            "empty_source": 0,
+            "not_indexed": 0,
+            "parse_error": 0,
+            "parsed": 70,
+            "unavailable_source": 0,
+            "unsupported_language": 0
+          }
+        }
+      }
+    },
+    "architecture_language_scope": [
+      "python"
+    ],
+    "summary_coverage": {
+      "mode": "llm",
+      "selection_policy": "1.0",
+      "summary_limit": 323,
+      "total_functions": 323,
+      "selected": 323,
+      "not_selected": 0,
+      "expected": 323,
+      "valid": 322,
+      "missing": 1,
+      "not_requested": 0
+    },
+    "summary_coverage_percent": 99.6904,
+    "summary_diagnostics": {
+      "status": "partial",
+      "functions_requested": 323,
+      "valid_summaries": 322,
+      "reused_summaries": 0,
+      "missing_or_invalid": 1,
+      "oversized_functions": 1,
+      "planned_requests": 45,
+      "maximum_recovery_requests": 90,
+      "max_input_tokens": 4500,
+      "max_output_tokens": 2500,
+      "output_tokens_per_function": 240,
+      "output_token_overhead": 512,
+      "max_workers": 2,
+      "request_attempts": 67,
+      "recovery_requests": 22,
+      "split_events": 10,
+      "incomplete_responses": 12,
+      "length_finish_responses": 12,
+      "provider_exceptions": 0,
+      "prefix_records_recovered": 30
+    },
+    "source_evidence_coverage": {
+      "indexed_modules": 41,
+      "indexed_functions": 323,
+      "indexed_classes": 41,
+      "matched_function_summaries": 322,
+      "unmatched_summary_keys": 0,
+      "direct_lexical_call_sites": 3178,
+      "resolved_static_call_sites": 423,
+      "unresolved_call_sites": 2755,
+      "pattern_findings": 95,
+      "pattern_locations_matched": 95,
+      "configuration_candidates": 4,
+      "source_index_warnings": 0,
+      "legacy_function_count": 323,
+      "legacy_class_count": 41,
+      "legacy_call_edges": 2156,
+      "legacy_dependency_edges": 44
+    },
+    "missing_function_ids": [
+      "benchmarks/deep_document_validation.py::build_tasks@63"
+    ],
+    "structural_call_graph_pages": 64,
+    "structural_unique_relationships": 2140,
+    "structural_page_relationship_sum": 2140,
+    "usage": {
+      "attempted_calls": 81,
+      "successful_calls": 75,
+      "failed_calls": 6,
+      "input_tokens": 141569,
+      "output_tokens": 91737,
+      "total_tokens": 233306,
+      "responses_without_usage": 0
+    },
+    "quality_status": "passed",
+    "quality_summary": {
+      "errors": 0,
+      "warnings": 0,
+      "checks": 9,
+      "passed_checks": 9
+    },
+    "rendered_architecture_pngs": 10,
+    "verified_hierarchy_pngs": 24,
+    "warnings": [
+      "Detected non-Python languages: javascript, typescript. Architecture covers Python only. See code_model.json for coverage.",
+      "1 requested function summaries missing or invalid.",
+      "Component semantic grouping used deterministic fallback for some or all components."
+    ]
+  },
+  "guide": {
+    "online": true,
+    "planned_batches": 6,
+    "accepted_section_ids": [
+      "overview",
+      "system_context",
+      "application_architecture",
+      "focus_modules",
+      "operation_calls",
+      "callback_reentry",
+      "repository_overview",
+      "component_detail",
+      "data_flow",
+      "workflow_detail",
+      "technology_stack"
+    ],
+    "accepted_sections": 11,
+    "usage": {
+      "attempted_calls": 7,
+      "successful_calls": 6,
+      "failed_calls": 1,
+      "input_tokens": 6513,
+      "output_tokens": 6762,
+      "total_tokens": 13275,
+      "responses_without_usage": 0
+    },
+    "quality_status": "passed",
+    "quality_summary": {
+      "errors": 0,
+      "warnings": 0,
+      "checks": 9,
+      "passed_checks": 9
+    },
+    "verified_pngs": 10,
+    "issues": [],
+    "provider_model_independently_recorded": false,
+    "elapsed_seconds": null
+  },
+  "archive_checks": {
+    "main_verified_artifact_hashes_matched": 33,
+    "guide_verified_artifact_hashes_matched": 33,
+    "hierarchy_verified_artifact_hashes_matched": 75,
+    "target_executed": false,
+    "semantic_accuracy_verified": false,
+    "new_standalone_repository_qa_report_present": false,
+    "separate_qa_archive_received": true
+  },
+  "reports": {
+    "baseline-pipeline": {
+      "file": "rlm-online-2026-12-31/baseline-pipeline.json",
+      "sha256": "a86817d7b5065fd50731b7272668f863e6a37b67c9b35d585d08c49bb09dfe3b"
+    },
+    "baseline-usage": {
+      "file": "rlm-online-2026-12-31/baseline-usage.json",
+      "sha256": "cfb609bce771fc14cf555b8158d8726557976c0226838541d0b99d3738421a6f"
+    },
+    "summary-diagnostics": {
+      "file": "rlm-online-2026-12-31/summary-diagnostics.json",
+      "sha256": "a81f879a7e687e6ded70f6e183b46053a79c4fb996c8840fbd9cb2ca7a0290d9"
+    },
+    "baseline-quality": {
+      "file": "rlm-online-2026-12-31/baseline-quality.json",
+      "sha256": "2b78f850c2e8e7893986314c4e1c972cbc04812d76e3637d8d33aec3dc3e358e"
+    },
+    "guide-explanations": {
+      "file": "rlm-online-2026-12-31/guide-explanations.json",
+      "sha256": "c750c3e8f225866f1f663a4e7cec98898970a403a2910086d169dd69fc695014"
+    },
+    "guide-quality": {
+      "file": "rlm-online-2026-12-31/guide-quality.json",
+      "sha256": "d0c7fce40d8d4779b69e1e57e4b8aef7022ecf43612ce8bb8e9a959cd6b6c0fc"
+    },
+    "hierarchy-quality": {
+      "file": "rlm-online-2026-12-31/hierarchy-quality.json",
+      "sha256": "29983f1ea6a6b4bd636cddbee8aaa4139f99143751c34b14af82c024449cbdf8"
+    }
+  },
+  "qa": {
+    "reports": {
+      "execution": {
+        "question": "How does a user query travel through the RLM completion pipeline to produce a final answer?",
+        "answer_status": "citation_validated",
+        "quality_status": "passed",
+        "requests_attempted": 1,
+        "estimated_input_tokens": 2248,
+        "evidence_records": 14,
+        "claims": 4,
+        "report_sha256": "c2d4ab076f5eac9b9dac1799f116df2bc139f7a8aeafdadcda4f7460797a5052",
+        "explorer_sha256": "c3f24a963b7844c8d10773a1457422635d7201c3523e703d12d71292f59edec7",
+        "root_function": "src/rlm/core.py::RLM.acomplete@179",
+        "root_input_return_witnesses": 0,
+        "answer_html_sha256": "20dc457b5559c29b42fb21af48b25206a4358e9e787e32c2371ee988f0d39c40",
+        "runtime_verified": false,
+        "semantic_claims_verified": false
+      },
+      "recursion": {
+        "question": "Which functions enable recursive model calls, and how are those calls controlled?",
+        "answer_status": "citation_validated",
+        "quality_status": "passed",
+        "requests_attempted": 1,
+        "estimated_input_tokens": 1217,
+        "evidence_records": 4,
+        "claims": 2,
+        "report_sha256": "68bf767cab82043a41795c07677aea66f73dd9cfa2315871a9748da29b779ec5",
+        "explorer_sha256": "c3f24a963b7844c8d10773a1457422635d7201c3523e703d12d71292f59edec7",
+        "root_function": "src/rlm/core.py::RLM.acomplete@179",
+        "root_input_return_witnesses": 0,
+        "answer_html_sha256": "472d308f1aa8ff7d0a099da45689484ba68f9ade81abc3a529a8417a3582ac15",
+        "runtime_verified": false,
+        "semantic_claims_verified": false
+      },
+      "dataflow": {
+        "question": "How are query, context, run state and results passed between functions, and where does the available static evidence stop?",
+        "answer_status": "citation_validated",
+        "quality_status": "passed",
+        "requests_attempted": 1,
+        "estimated_input_tokens": 2243,
+        "evidence_records": 14,
+        "claims": 3,
+        "report_sha256": "6d4e1351a5576786b8d03a6f5511bca057481a1244c676c31b39407a56b45d65",
+        "explorer_sha256": "c3f24a963b7844c8d10773a1457422635d7201c3523e703d12d71292f59edec7",
+        "root_function": "src/rlm/core.py::RLM.acomplete@179",
+        "root_input_return_witnesses": 0,
+        "answer_html_sha256": "7fa4b5f66124d5094edae4ef546744b763aba9d816e8c9e138da1e6bc936e932",
+        "runtime_verified": false,
+        "semantic_claims_verified": false
+      }
+    },
+    "total_reports": 3,
+    "requests_attempted": 3,
+    "claims": 9,
+    "estimated_input_tokens": 5708,
+    "explorer_artifact_uploaded": false,
+    "full_independent_explorer_verification_performed": false,
+    "semantic_review": "See qa-review.md for concrete corrections; citation validation does not prove factual correctness. Input tokens are estimates, not provider-reported billing usage.",
+    "review": "rlm-online-2026-12-31/qa-review.md"
+  }
+}

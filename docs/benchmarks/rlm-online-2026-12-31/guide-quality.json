@@ -1,0 +1,384 @@
+{
+  "schema_version": "1.0",
+  "project_name": "RLM",
+  "status": "passed",
+  "evidence_snapshot": {
+    "ingested_file_digest": "8c776066661a4a47e7f474ba31c3efdc7fc74e75f91dd037ae0aed7ae219fcf7",
+    "git_commit": null,
+    "summary_provenance": "matched by function ID; checkpoint commit not independently verified"
+  },
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "render_artifacts_checked": true,
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "checks": 9,
+    "passed_checks": 9
+  },
+  "checks": [
+    {
+      "check": "snapshot_consistency",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "source_evidence",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "system_profile",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "component_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "workflow_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "dataflow_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "deployment_model",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "view_plan",
+      "status": "passed",
+      "issue_count": 0
+    },
+    {
+      "check": "render_artifacts",
+      "status": "passed",
+      "issue_count": 0
+    }
+  ],
+  "metrics": {
+    "framework_entry_points": {
+      "declarations": 32,
+      "by_kind": {
+        "main_guard": 32
+      },
+      "resolved_handler_declarations": 20,
+      "unique_resolved_functions": 20,
+      "unresolved_handler_candidates": 0,
+      "include_declarations": 0,
+      "bootstrap_declarations": 0,
+      "ui_module_declarations": 0,
+      "runtime_verified": false,
+      "status": "passed",
+      "declarations_checked": 0
+    },
+    "source_evidence": {
+      "indexed_files": 318,
+      "modules": 41,
+      "functions": 323,
+      "classes": 41,
+      "lexical_calls": 3178,
+      "resolved_internal_calls": 423,
+      "other_or_unresolved_calls": 2755
+    },
+    "system_profile": {
+      "observed_technologies": 8,
+      "system_type": "Python library with auxiliary scripts"
+    },
+    "component_model": {
+      "indexed_modules": 41,
+      "owned_modules": 41,
+      "logical_components": 39,
+      "expected_relationships": 30,
+      "actual_relationships": 30,
+      "matched_relationship_pairs": 30,
+      "technology_import_relationships": 44
+    },
+    "workflow_model": {
+      "nodes": 3,
+      "edges": 2,
+      "reachable_nodes": 3,
+      "unexpanded_regions": 0
+    },
+    "dataflow_model": {
+      "data_items": 6,
+      "detailed_relationships": 5,
+      "grouped_nodes": 3,
+      "overview_relationships": 2,
+      "expected_overview_relationships": 2,
+      "source_anchors": 5,
+      "anchors_linked_to_workflow": 5
+    },
+    "deployment_model": {
+      "status": "not_established",
+      "declared_resources": 0,
+      "build_recipes": 0,
+      "network_declarations": 0,
+      "relationships": 0
+    },
+    "view_plan": {
+      "views": 10,
+      "total_nodes": 107,
+      "total_relationships": 103,
+      "overview_views": 8
+    },
+    "render_artifacts": {
+      "planned_views": 10,
+      "manifest_views": 10,
+      "verified_view_artifact_sets": 10,
+      "portable_svgs": 10,
+      "verified_pngs": 10,
+      "budget_skipped_views": 0
+    }
+  },
+  "issues": [],
+  "verified_artifacts": [
+    {
+      "view_id": "system_context",
+      "kind": "svg",
+      "file": "system_context.svg",
+      "size_bytes": 44535,
+      "sha256": "932410420d1f1b87f80da73085ebe6bc869717929c5c8b082d50f0e23184e41e"
+    },
+    {
+      "view_id": "system_context",
+      "kind": "dot",
+      "file": "system_context.dot",
+      "size_bytes": 7346,
+      "sha256": "478062d01e413e2920d99a43fa07e27ffe211fa4e06834f9722fbfe80371eaee"
+    },
+    {
+      "view_id": "system_context",
+      "kind": "png",
+      "file": "system_context.png",
+      "size_bytes": 142226,
+      "sha256": "2cc8a88adaa01251663535dd892a194ce639e95395c0bcba9e4934d462894c64"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "svg",
+      "file": "application_architecture.svg",
+      "size_bytes": 53885,
+      "sha256": "f6be35d11c096db8922f7a1980787b9e8cf027e79198b0630ea4eff68fba3fa5"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "dot",
+      "file": "application_architecture.dot",
+      "size_bytes": 8417,
+      "sha256": "bca65f41908a880df2e28715f286a5d0caba0d3d787cbb3260c6de280d1a3c23"
+    },
+    {
+      "view_id": "application_architecture",
+      "kind": "png",
+      "file": "application_architecture.png",
+      "size_bytes": 148640,
+      "sha256": "ee1cf7e3a0a9edc64f40596c874cd7fe1fa1a7e9e17f0bfa3de70cbc14a12a9e"
+    },
+    {
+      "view_id": "focus_modules",
+      "kind": "svg",
+      "file": "focus_modules.svg",
+      "size_bytes": 70927,
+      "sha256": "056778b9d41efcecc6cf81942b6f96d57e2ffe3746e939256b95ae50d5dfebb0"
+    },
+    {
+      "view_id": "focus_modules",
+      "kind": "dot",
+      "file": "focus_modules.dot",
+      "size_bytes": 9794,
+      "sha256": "7ae8ba504d40241698e086adca970894e2bfdc1b4ecf07fc12327bf4b3c3d607"
+    },
+    {
+      "view_id": "focus_modules",
+      "kind": "png",
+      "file": "focus_modules.png",
+      "size_bytes": 205706,
+      "sha256": "779acbfcd4a907359d353e09f369e575d4015c8ba0d121b17ecf6f5fb8ad06f7"
+    },
+    {
+      "view_id": "operation_calls",
+      "kind": "svg",
+      "file": "operation_calls.svg",
+      "size_bytes": 109886,
+      "sha256": "7c8bfe9061c848cbd1561f9a77cfb4d65ed688aab39e63daa9bbff86b3625848"
+    },
+    {
+      "view_id": "operation_calls",
+      "kind": "dot",
+      "file": "operation_calls.dot",
+      "size_bytes": 17170,
+      "sha256": "e0e5fba09441cb39c2a5f7a3a2178ef3f6142849e11349c2cdf6fabf77ff01c8"
+    },
+    {
+      "view_id": "operation_calls",
+      "kind": "png",
+      "file": "operation_calls.png",
+      "size_bytes": 364899,
+      "sha256": "cd55725047465b19fb75c75dc4f7e2a900881151721d6e491f86cacb13b41881"
+    },
+    {
+      "view_id": "callback_reentry",
+      "kind": "svg",
+      "file": "callback_reentry.svg",
+      "size_bytes": 53006,
+      "sha256": "f9517fcbac4ed890de06cf4f1625fc2d4799d8f79a08796490eb75674e3b8c3d"
+    },
+    {
+      "view_id": "callback_reentry",
+      "kind": "dot",
+      "file": "callback_reentry.dot",
+      "size_bytes": 7612,
+      "sha256": "ff2ff3dd3d715931330535d69cd340e3f9a9bd1ff46f7fb53d2021a6ca3bc389"
+    },
+    {
+      "view_id": "callback_reentry",
+      "kind": "png",
+      "file": "callback_reentry.png",
+      "size_bytes": 152949,
+      "sha256": "4e1ef05d0087fb274db3f42ddbd44f52fa8b1b95f4959662224fc4c40b866a69"
+    },
+    {
+      "view_id": "repository_overview",
+      "kind": "svg",
+      "file": "repository_overview.svg",
+      "size_bytes": 36743,
+      "sha256": "a22d9042bcb3b3113b7d1438663d30588e09ed9b2bf2dbf0875608725a2c159b"
+    },
+    {
+      "view_id": "repository_overview",
+      "kind": "dot",
+      "file": "repository_overview.dot",
+      "size_bytes": 6179,
+      "sha256": "bc13e40c5758b2bfcc7e5f771c59bb37521e240ba2998b088ef8bcf60b54f9fc"
+    },
+    {
+      "view_id": "repository_overview",
+      "kind": "png",
+      "file": "repository_overview.png",
+      "size_bytes": 150309,
+      "sha256": "1fdc922f494e995e296d047b969e44d28300760602ff69ebf1fa1b9ac295f09b"
+    },
+    {
+      "view_id": "component_detail",
+      "kind": "svg",
+      "file": "component_detail.svg",
+      "size_bytes": 489363,
+      "sha256": "e0b14796cbfcbcec69fc24b9380d2aa246ad6da8fd85bb8d35adabaecb339484"
+    },
+    {
+      "view_id": "component_detail",
+      "kind": "dot",
+      "file": "component_detail.dot",
+      "size_bytes": 52123,
+      "sha256": "7744ed127cb2ea4829e15fc49594e68016f7a0f962e3c46caf09ec194c90279c"
+    },
+    {
+      "view_id": "component_detail",
+      "kind": "png",
+      "file": "component_detail.png",
+      "size_bytes": 1183962,
+      "sha256": "d8324ba587312d74b257483e4376864918139952c153ea30f31be0a881e5ffba"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "svg",
+      "file": "data_flow.svg",
+      "size_bytes": 22284,
+      "sha256": "8424e3308ff24be7b0b48a50baf1aef14a1f03fde847d79fdb3f418c810c35cb"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "dot",
+      "file": "data_flow.dot",
+      "size_bytes": 4225,
+      "sha256": "e4cb65650a2883ccdb96ac36f2467eb834d023bed5596899c079c8bdf90a64f9"
+    },
+    {
+      "view_id": "data_flow",
+      "kind": "png",
+      "file": "data_flow.png",
+      "size_bytes": 72236,
+      "sha256": "a252e67995849d6ae65c848d55d47cd89d10b49b92a141b0a55553647daf320a"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "svg",
+      "file": "workflow_detail.svg",
+      "size_bytes": 19379,
+      "sha256": "b36785ffb3a39aea401da0916a42a91216e07b9c169d0aef81043d7a7e68ec58"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "dot",
+      "file": "workflow_detail.dot",
+      "size_bytes": 3125,
+      "sha256": "680a0e14533c48e475efb9c20c62833ed6c0ed809fbad6c47f86c6e0bdbcafe4"
+    },
+    {
+      "view_id": "workflow_detail",
+      "kind": "png",
+      "file": "workflow_detail.png",
+      "size_bytes": 47231,
+      "sha256": "42aee4af4abcc3c569e50c619fdd2c3602ffce25f25b4c43148cf210d3960fe6"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "svg",
+      "file": "technology_stack.svg",
+      "size_bytes": 59090,
+      "sha256": "ee9d602772153be5e827d426b2fafb3484f674e74fa1499ba54d684569e0e6d7"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "dot",
+      "file": "technology_stack.dot",
+      "size_bytes": 9117,
+      "sha256": "f80b1435b090c85e0ab3b39641ddb6c191978cabf38d0be4f8866e44b3f0c8e3"
+    },
+    {
+      "view_id": "technology_stack",
+      "kind": "png",
+      "file": "technology_stack.png",
+      "size_bytes": 93959,
+      "sha256": "f1806a512152ff4695863f14a19c5c0681f6b8408e5338098aae3a5eaa52f931"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.json",
+      "size_bytes": 761093,
+      "sha256": "e004c0c9aa57c3809e5e9078465a3221e4bbd4a47447cd9753d37b6be27343b0"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "node_explanations.md",
+      "size_bytes": 65182,
+      "sha256": "8d14b9a9a9e72766f7c932bdf284172fda29bb8c5ff6446bde041672d1a81f3e"
+    },
+    {
+      "view_id": null,
+      "kind": "metadata",
+      "file": "render_manifest.json",
+      "size_bytes": 8847,
+      "sha256": "760b7c9b89c82fd3c16b49f2a92609de15d9a573d7cf3482a887ac890a2799ca"
+    }
+  ],
+  "limitations": [
+    "Validation is relative to the saved source evidence and analysis models, not an execution trace.",
+    "No repository is re-ingested; snapshot equality checks consistency between documents, not the current remote commit.",
+    "Natural-language summaries, component roles, semantic groups, pattern findings, and security recommendations are not independently proven.",
+    "Workflow and lineage are checked structurally against their saved evidence; Python AST and runtime behavior are not reconstructed by this gate.",
+    "Deployment declarations are checked against indexed filenames and supported relationship types; actual infrastructure and manifest interpretation are not independently verified.",
+    "PNG dimensions, decoding and manifest consistency are checked. Pixel equivalence to SVG and aesthetic quality are not proven.",
+    "SVG graph identities, visible node titles, visible edge labels, endpoints, boundaries and embedded icons are checked; full semantic correctness is not established."
+  ]
+}

@@ -22,13 +22,13 @@ The replay uses the existing CodeMap dependencies and Graphviz. It checks snapsh
 Use this on a saved Python analysis after installing the CodeMap requirements and Graphviz. The same command without `--online` works without API credentials.
 
 ```bash
-RUN="runs/rlm-live-20261231-125833-203580"
-OUT="runs/guide-$(date +%Y%m%d-%H%M%S)"
+RUN="/path/to/saved/python-baseline"
+OUT="$RUN/guide-$(date +%Y%m%d-%H%M%S)"
 python -m src.replay_diagrams --run-dir "$RUN" --output-dir "$OUT" --online
 open "$OUT/CodeMap_Replay.html"
 ```
 
-The online option reads your existing provider settings from the local .env and process environment. It sends bounded view names, IDs, static edges and short descriptions to that provider. Two sections share one request. Ten diagrams and an overview use six batches. The provider can charge for requests. Usage here excludes the earlier analysis. The replay retains the previous source index and function summaries. It does not run the target project or repeat the live component-grouping stage.
+The online option reads your existing provider settings from the local .env and process environment. It sends bounded view names, IDs, static edges and short descriptions to that provider. Two sections share one request. Ten diagrams and an overview use six planned batches; retry attempts can increase the measured request count. The provider can charge for requests. Usage here excludes the earlier analysis. The replay retains the previous source index and function summaries. It does not run the target project or repeat the live component-grouping stage.
 
 Inspect explanation_report.json for accepted sections, missing references, request exceptions and token usage. Node IDs are checked for membership, but prose can still be incorrect. Failure to accept any online section returns a nonzero exit code after saving the local guide. The HTML contains function summaries, paths and call names. Treat it as project data.
 

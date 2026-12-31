@@ -1,6 +1,10 @@
 # Testing and benchmark notes
 
-## Recorded RLM demonstration
+## Latest results (31 December 2026)
+
+See the [full online RLM case study](benchmarks/rlm-online-2026-12-31.md) and [three Q&A reports with source review](benchmarks/rlm-online-2026-12-31/qa-review.md). The original results below are retained as a historical experiment, not the latest measurement.
+
+## Earlier recorded RLM demonstration
 
 These measurements come from the uploaded laptop run. The original baseline reported a **partial** pipeline with exit code 1 even though all 14 stages completed and the quality gate passed. One summary was too large for the configured token budget. Do not interpret this as a clean end-to-end success.
 

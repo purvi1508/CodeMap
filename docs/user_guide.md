@@ -9,12 +9,13 @@
 - **Online analysis:** use your own provider key to summarize selected functions and explain the static evidence. Live mode is optional.
 - **Multiple languages:** use the unified route for static graphs. Deep operation analysis is Python-only.
 
-All commands below run from CodeMap's root in its activated Python environment. Choose fresh output directories for every build. If you already used an example path, append a date or other unique suffix.
+All commands below run from CodeMap's root in its activated Python environment. For the full online RLM reproduction with persistent storage and current Q&A, see [README Steps 5–8](../README.md#5-reproduce-the-rlm-example-with-ai-enabled). Choose fresh output directories for every build. If you already used an example path, append a date or other unique suffix.
 
 ## 1. Prepare a checkout
 
 ```bash
-git clone https://github.com/ysz/recursive-llm ../rlm-example
+git clone https://github.com/grishahq/recursive-llm.git ../rlm-example
+git -C ../rlm-example checkout --detach 4073348b1cdaf115f76f70b30d49752de3c31277
 export SRC="$(cd ../rlm-example && pwd)"
 git -C "$SRC" rev-parse HEAD
 export FOCUS='src/rlm/core.py::RLM.acomplete'

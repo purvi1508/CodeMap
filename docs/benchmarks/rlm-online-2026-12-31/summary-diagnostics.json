@@ -1,0 +1,22 @@
+{
+  "status": "partial",
+  "functions_requested": 323,
+  "valid_summaries": 322,
+  "reused_summaries": 0,
+  "missing_or_invalid": 1,
+  "oversized_functions": 1,
+  "planned_requests": 45,
+  "maximum_recovery_requests": 90,
+  "max_input_tokens": 4500,
+  "max_output_tokens": 2500,
+  "output_tokens_per_function": 240,
+  "output_token_overhead": 512,
+  "max_workers": 2,
+  "request_attempts": 67,
+  "recovery_requests": 22,
+  "split_events": 10,
+  "incomplete_responses": 12,
+  "length_finish_responses": 12,
+  "provider_exceptions": 0,
+  "prefix_records_recovered": 30
+}

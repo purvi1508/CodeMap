@@ -1,0 +1,325 @@
+{
+  "schema_version": "2.10.1",
+  "project_name": "RLM",
+  "explorer_sha256": "c3f24a963b7844c8d10773a1457422635d7201c3523e703d12d71292f59edec7",
+  "question": "Which functions enable recursive model calls, and how are those calls controlled?",
+  "selectors": {
+    "from_symbol": null,
+    "to_symbol": null,
+    "operation": "src/rlm/core.py::RLM.acomplete"
+  },
+  "settings": {
+    "live": true,
+    "max_facts": 14,
+    "max_input_tokens": 4500,
+    "max_output_tokens": 1800,
+    "max_hops": 8,
+    "counter": "tiktoken_o200k"
+  },
+  "retrieval": {
+    "topics": [
+      "call"
+    ],
+    "matched_entities": [
+      "function:604eacfb1ab58add95d325022c47ccb2"
+    ],
+    "path": null,
+    "operation_scope": {
+      "status": "explicit_operation",
+      "root_function_id": "function:604eacfb1ab58add95d325022c47ccb2",
+      "root_function_key": "src/rlm/core.py::RLM.acomplete@179",
+      "available_operations": [
+        {
+          "root_function_id": "function:604eacfb1ab58add95d325022c47ccb2",
+          "root_function_key": "src/rlm/core.py::RLM.acomplete@179",
+          "functions": 45,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        },
+        {
+          "root_function_id": "function:2550a1c67c63987fb7cc7f0e47421e3f",
+          "root_function_key": "experiments/publication-20261102/regrade.py::main@27",
+          "functions": 14,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        },
+        {
+          "root_function_id": "function:585658128ed8457358780f03d1c393b5",
+          "root_function_key": "benchmarks/grounded_documents.py::main@974",
+          "functions": 18,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        },
+        {
+          "root_function_id": "function:f4bc7b9f26ac9c7a4f9b13356f3c9047",
+          "root_function_key": "benchmarks/document_formats.py::main@331",
+          "functions": 12,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        },
+        {
+          "root_function_id": "function:9e61c1c9a7786b77a8639dcc0ff4350b",
+          "root_function_key": "benchmarks/deep_document_validation.py::main@1155",
+          "functions": 24,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        },
+        {
+          "root_function_id": "function:e21f06bda1d93ff005827449b083fa9c",
+          "root_function_key": "benchmarks/compare_same_model.py::main@483",
+          "functions": 10,
+          "data_witnesses": 8,
+          "root_input_return_witnesses": 0
+        }
+      ],
+      "data_question": false,
+      "data_witnesses": 8,
+      "root_input_return_witnesses": 0,
+      "unresolved_call_sites": 184
+    },
+    "ranked": [
+      {
+        "id": "Qcaeaba546706e01aca8c",
+        "reason": "operation_root",
+        "score": 100.0
+      },
+      {
+        "id": "Q0b2d67d2c36fd4e6770c",
+        "reason": "operation_call_context",
+        "score": 80.0
+      },
+      {
+        "id": "Q1da0034a5250d3d8d4ce",
+        "reason": "operation_call_context",
+        "score": 80.0
+      },
+      {
+        "id": "Qc5f9a381c44923579e41",
+        "reason": "operation_call_context",
+        "score": 80.0
+      }
+    ]
+  },
+  "evidence": {
+    "Qcaeaba546706e01aca8c": {
+      "kind": "operation",
+      "text": "Selected operation root src/rlm/core.py::RLM.acomplete@179. 45 reachable function candidates; 184 unresolved calls. Not observed execution.",
+      "artifact": "explorer.operations",
+      "record": "function:604eacfb1ab58add95d325022c47ccb2",
+      "source_refs": [
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 179,
+          "end_line": 182
+        }
+      ],
+      "entity_ids": [
+        "function:604eacfb1ab58add95d325022c47ccb2"
+      ],
+      "search": ""
+    },
+    "Q0b2d67d2c36fd4e6770c": {
+      "kind": "graph_path",
+      "text": "Directed static call witness: src/rlm/core.py::RLM.acomplete@179 → src/rlm/core.py::RLM.acomplete_result@184 → src/rlm/core.py::RLM._run_result@231 → src/rlm/core.py::RLM._new_run_state@897 → src/rlm/core.py::RLM._new_run_budget@888 → src/rlm/budget.py::RunBudget.__init__@20 → src/rlm/budget.py::RunBudget._validate_positive@44. Not execution order.",
+      "artifact": "explorer.operations.static_path_witnesses",
+      "record": [
+        "edge:19c30fc8bc566ebb4a3af124b7382a24",
+        "edge:0ccae677473d621501f89665dfaf7cdb",
+        "edge:a524a680953b8cdf6a320b13894ecaf8",
+        "edge:6f2a4ca93af5f06d8adc410e21e26aec",
+        "resolution_edge:ab92ad608c23873d4037d5f64567f345",
+        "edge:f42c4a87cb0699a8cb07d09ce397c3f9"
+      ],
+      "source_refs": [
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 181,
+          "end_line": 181
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 188,
+          "end_line": 188
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 255,
+          "end_line": 255
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 900,
+          "end_line": 900
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 890,
+          "end_line": 890
+        },
+        {
+          "file": "src/rlm/budget.py",
+          "start_line": 20,
+          "end_line": 41
+        },
+        {
+          "file": "src/rlm/budget.py",
+          "start_line": 28,
+          "end_line": 28
+        }
+      ],
+      "entity_ids": [
+        "function:4ab5ee35e155fba8c44359b3230b1f61",
+        "function:604eacfb1ab58add95d325022c47ccb2",
+        "function:7d07a454bd325a273df0e3af3bbd1855",
+        "function:9983d3cea0ef597333432bfe4ed34e7f",
+        "function:a727019d3d33e56e3f072985f57c444a",
+        "function:ca2f7118e82f3bf9ee2768c37673e0c4",
+        "function:e6b1c6dfbf888d0221f6d8f098f50716"
+      ],
+      "search": ""
+    },
+    "Q1da0034a5250d3d8d4ce": {
+      "kind": "graph_path",
+      "text": "Directed static call witness: src/rlm/core.py::RLM.acomplete@179 → src/rlm/core.py::RLM.acomplete_result@184 → src/rlm/core.py::RLM._run_result@231 → src/rlm/core.py::RLM._acomplete_impl@322 → src/rlm/core.py::RLM._call_llm@628 → src/rlm/core.py::RLM._run_model_call@690 → src/rlm/core.py::RLM._completion_kwargs@788. Not execution order.",
+      "artifact": "explorer.operations.static_path_witnesses",
+      "record": [
+        "edge:19c30fc8bc566ebb4a3af124b7382a24",
+        "edge:0ccae677473d621501f89665dfaf7cdb",
+        "edge:6443815639d69b8e559b3e2bd49e773e",
+        "edge:8bb6e0eeecc5a8d5ea9eb389b2ad1f05",
+        "edge:4756bc5659e7d4c2be3c4a65d2f2e55d",
+        "edge:53fa0a2248acf6086573b0dd5cb32c7f"
+      ],
+      "source_refs": [
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 181,
+          "end_line": 181
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 188,
+          "end_line": 188
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 273,
+          "end_line": 273
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 362,
+          "end_line": 362
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 643,
+          "end_line": 643
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 702,
+          "end_line": 702
+        }
+      ],
+      "entity_ids": [
+        "function:19cb9323998c50965045b81b2b77ac76",
+        "function:604eacfb1ab58add95d325022c47ccb2",
+        "function:8d5dce1c25dd577717ba878510f04fb6",
+        "function:a2e359a203861a32baf663f78251bcbb",
+        "function:a727019d3d33e56e3f072985f57c444a",
+        "function:ca2f7118e82f3bf9ee2768c37673e0c4",
+        "function:d067bc97ef6e2cd40021cd759258b7a9"
+      ],
+      "search": ""
+    },
+    "Qc5f9a381c44923579e41": {
+      "kind": "graph_path",
+      "text": "Directed static call witness: src/rlm/core.py::RLM.acomplete@179 → src/rlm/core.py::RLM.acomplete_result@184 → src/rlm/core.py::RLM._run_result@231 → src/rlm/core.py::RLM._acomplete_impl@322 → src/rlm/core.py::RLM._raise_elapsed_budget_error@875 → src/rlm/errors.py::BudgetExceededError.__init__@29. Not execution order.",
+      "artifact": "explorer.operations.static_path_witnesses",
+      "record": [
+        "edge:19c30fc8bc566ebb4a3af124b7382a24",
+        "edge:0ccae677473d621501f89665dfaf7cdb",
+        "edge:6443815639d69b8e559b3e2bd49e773e",
+        "edge:c2ef2f41452ede606f6641e96efce4b2",
+        "resolution_edge:109688562fc768510684c1cab759455d"
+      ],
+      "source_refs": [
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 181,
+          "end_line": 181
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 188,
+          "end_line": 188
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 273,
+          "end_line": 273
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 418,
+          "end_line": 418
+        },
+        {
+          "file": "src/rlm/core.py",
+          "start_line": 880,
+          "end_line": 880
+        },
+        {
+          "file": "src/rlm/errors.py",
+          "start_line": 29,
+          "end_line": 36
+        }
+      ],
+      "entity_ids": [
+        "function:19cb9323998c50965045b81b2b77ac76",
+        "function:604eacfb1ab58add95d325022c47ccb2",
+        "function:68fc720ffdaa81c0a3820da70d6f78ed",
+        "function:70aa9e2a0d37227f41699af44dd1646f",
+        "function:a727019d3d33e56e3f072985f57c444a",
+        "function:ca2f7118e82f3bf9ee2768c37673e0c4"
+      ],
+      "search": ""
+    }
+  },
+  "context_ids": [
+    "Qcaeaba546706e01aca8c",
+    "Q0b2d67d2c36fd4e6770c",
+    "Q1da0034a5250d3d8d4ce",
+    "Qc5f9a381c44923579e41"
+  ],
+  "estimated_input_tokens": 1217,
+  "prompt_sha256": "b785e4429aac012edf5184b52a70187ad2539c8069945cde1803c1fcbc662eaf",
+  "status": "citation_validated",
+  "requests_attempted": 1,
+  "claims": [
+    {
+      "text": "The method RLM._acomplete_impl is the entry point that can invoke further model calls recursively by calling RLM._call_llm → RLM._run_model_call, as shown in the static call chain from RLM.acomplete to RLM._acomplete_impl and then to the model‑call helpers.",
+      "evidence_ids": [
+        "Q1da0034a5250d3d8d4ce"
+      ]
+    },
+    {
+      "text": "Recursive calls are limited by the RunBudget object: its constructor and RunBudget._validate_positive ensure a positive budget, and RLM._raise_elapsed_budget_error raises BudgetExceededError when the budget is exhausted, thereby controlling recursion depth.",
+      "evidence_ids": [
+        "Q0b2d67d2c36fd4e6770c",
+        "Qc5f9a381c44923579e41"
+      ]
+    }
+  ],
+  "runtime_verified": false,
+  "semantic_claims_verified": false,
+  "limitations": [
+    "Retrieval is lexical/BM25-style ranking plus bounded typed graph expansion, not embeddings or a trained relevance model. Named operation queries use a hard scope and prioritized typed witnesses.",
+    "Only the V2.9 saved Python projection is searched. The local digest and link checks are not a new source reconstruction; run the V2.9 verify command against the source first.",
+    "Static path witnesses are graph connectivity, not observed execution, chronological order, branch feasibility or proof of all possible paths.",
+    "Data, effects and deployment retain the original modeling limits. Missing evidence is not proof of absence.",
+    "LLM claims receive schema and citation-membership validation only; semantic entailment and provider provenance are not independently verified.",
+    "Optional live mode sends the question and bounded source-derived facts to the configured provider. Identifiers and some source labels can contain confidential information. Raw source excerpts and prior unverified LLM claims are excluded; this is not complete redaction."
+  ]
+}

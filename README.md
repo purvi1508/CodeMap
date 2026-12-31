@@ -6,24 +6,25 @@ CodeMap turns a GitHub repository or a local source directory into source-ground
 
 Run it offline without an API key, or enrich Python analysis with a configured LLM provider. By default, only **100 prioritized Python functions** receive LLM summaries; static analysis still covers the full indexed codebase.
 
-[Quick start](#quick-start) · [Full online run](#5-reproduce-the-rlm-example-with-ai-enabled) · [RLM walkthrough](#real-repository-example-rlm) · [Output previews](#generated-output-previews) · [Saved analyses](#save-and-reopen-completed-analyses) · [Benchmark results](#repository-testing)
+[Quick start](#quick-start) · [Full online run](#5-reproduce-the-rlm-example-with-ai-enabled) · [RLM walkthrough](#real-repository-example-rlm) · [Questions answered](#questions-answered-by-codemap) · [Live Q&A](#6-ask-a-new-question-with-citations) · [How it works](#how-codemap-works) · [Saved analyses](#save-and-reopen-completed-analyses) · [Benchmark results](#repository-testing)
 
 [User guide](docs/user_guide.md) · [Architecture](docs/architecture.md) · [Diagram replay](docs/diagram-replay.md) · [GitHub issues](https://github.com/purvi1508/CodeMap/issues)
 
 ## What you get
 
-- **System context:** entry-point, input/output and integration candidates.
-- **Application architecture:** logical source groups, their responsibilities when established, imports and observed calls.
-- **Deployment architecture:** Docker/Compose and other supported configuration declarations, not a prediction of live infrastructure.
-- **Workflow and data flow:** source-linked control flow and data lineage for a selected Python operation.
-- **Technology stack:** technology indicators derived from code and supported configuration.
-- **Large codebases:** paginated structural and unified graphs with complete saved page plans.
-- **Repository reading guide:** explanations of what happens, why it matters and how it connects to source evidence.
-- **Function explorer:** inspect a function, follow call relationships and navigate back through the guide.
-- **Saved-run replay:** rebuild Python views and reopen the HTML without repeating function summarization.
-- **Quality and usage reports:** structural validation, coverage, warnings and reported LLM usage.
+| I want to understand… | CodeMap capability |
+| --- | --- |
+| What the repository does and where to begin | Guided explanation, worked example, system context |
+| How files and packages fit together | Component hierarchy, imports, dependencies, technology stack |
+| What happens when I call an API or function | Static call paths, local control-flow diagrams, searchable function explorer |
+| How values move between calls | Local data flow and bounded operation-level lineage and argument/return witnesses |
+| Where state changes or external calls may occur | Evidence-linked state/effects and declared infrastructure views |
+| What could be affected by my change | Direct caller/callee links, bounded change-impact candidates and revision comparison |
+| A specific technical question | Ranked evidence retrieval and optional LLM Q&A with cited records |
+| How to manage large repositories or limited API budgets | Paginated structural graphs, selective summaries, checkpointing, authorized Groq fallback keys and saved-run replay |
+| Other programming languages | Unified static inventory and architecture candidates for JavaScript, TypeScript, Java and Go |
 
-Diagrams use readable labels, grouped boundaries, consistent colors, local icons and a legend. Graphviz produces SVG and PNG; text and JSON provide the details behind each node.
+Graphviz renders PNG/SVG architecture diagrams, and Mermaid represents structural graphs. Interactive HTML guides, evidence tables, quality reports and machine-readable JSON preserve the details behind each view. Python offers the deepest operation-level analysis; unified mode has more limited cross-language coverage.
 
 ## Real repository example: RLM
 
@@ -43,72 +44,146 @@ Unlike an isolated prompt about a repository, these views share a static source 
 
 Full run directories and interactive report bundles are stored separately from Git. A small, curated set of real output images is included for documentation. [Historical benchmark evidence](docs/benchmarking.md) remains available; use the reproducible commands below to create fresh output.
 
-### Generated output previews
+### Questions answered by CodeMap
 
-These are actual CodeMap outputs from the saved RLM analysis of commit `4073348b`, replayed without new API calls. The guide reuses saved AI summaries, which have not been independently verified. Images are static previews; follow [Steps 5–6](#5-reproduce-the-rlm-example-with-ai-enabled) to generate the interactive version.
+The following question-and-answer examples use the **actual online RLM guide** generated on 31 December 2026. The baseline selected 323 Python functions, and the guide rendered ten architecture views. Screenshots are from the interactive HTML; diagrams are the exact generated PNGs, verified against their saved artifact hashes. The runner reports RLM revision `4073348b`; the evidence record has a content digest but no Git commit field.
 
-#### Repository reading guide
+#### 1. What problem does this repository solve, and how should I start learning it?
 
-Start with a worked example that explains the purpose of the repository, what each operation does and how it connects to the underlying source.
+RLM lets a model use a restricted Python workspace to inspect large context, form compact observations and optionally ask another model to process a subproblem. CodeMap introduces the concept through a concrete question about two long service logs, then links each explanation to the corresponding implementation. This is a worked example, not a recorded execution of those logs.
 
-[![RLM reading guide with a worked example and architecture navigation](docs/previews/rlm/repository-guide.png)](docs/previews/rlm/repository-guide.png)
+[![Guided RLM example explaining the repository with source links](docs/previews/rlm/repository-guide.png)](docs/previews/rlm/repository-guide.png)
 
-#### System context
+#### 2. How are the major parts of the repository organized?
 
-Understand the boundaries of the project, its entry-point candidates, output candidates and observed integration APIs.
+The package view separates orchestration, public API, prompts and parsing, execution, run state and limits, data sources, and types/results. Solid arrows indicate static calls; dashed arrows indicate imports. This makes it easier to choose which file to inspect for a particular concern.
 
-[![CodeMap-generated RLM system context diagram](docs/previews/rlm/system_context.png)](docs/previews/rlm/system_context.png)
+[![CodeMap-generated RLM package responsibilities](docs/previews/rlm/application_architecture.png)](docs/previews/rlm/application_architecture.png)
 
-#### Package responsibilities
+See [system context](docs/previews/rlm/system_context.png) for entry-point and integration candidates, and [repository component overview](docs/previews/rlm/repository_overview.png) for broader ownership.
 
-See the main responsibilities and the static imports and calls between logical groups.
+#### 3. What happens after a user calls `RLM.acomplete`?
 
-[![CodeMap-generated RLM package responsibilities diagram](docs/previews/rlm/application_architecture.png)](docs/previews/rlm/application_architecture.png)
+The observed static path leads through `acomplete_result` and `_run_result` to `_acomplete_impl`. The interactive guide adds **mechanism, reasoning and consequence** explanations alongside referenced graph nodes. Those interpretations are marked unverified; the graph does not establish runtime order or branch feasibility.
 
-#### Function explorer
+[![Actual online interpretation showing the mechanism, reasoning, consequence and referenced nodes](docs/previews/rlm/online-explanation.png)](docs/previews/rlm/online-explanation.png)
 
-Inspect one of the indexed symbols, locate its source, read its available summary and follow its call relationships. The Back to guide control returns to the previous walkthrough step.
+[![Generated call-path graph showing the public API, orchestration, REPL environment and model-call branches](docs/previews/rlm/operation_calls.png)](docs/previews/rlm/operation_calls.png)
 
-[![RLM function explorer with source links, purpose, inputs and outputs](docs/previews/rlm/function-explorer.png)](docs/previews/rlm/function-explorer.png)
+#### 4. Where should I look in the source, and what might a change affect?
+
+The function explorer indexes 323 symbols. Selecting `RLM._acomplete_impl` exposes its signature, available AI summary and source location; it also shows one shortest static path from the selected entry point. The explorer lists direct caller and callee candidates with source anchors and separately exposes unresolved calls, rather than claiming that every dependency is known.
+
+[![Function explorer with source anchors and a static entry-to-function path](docs/previews/rlm/function-explorer.png)](docs/previews/rlm/function-explorer.png)
 
 <details>
-<summary>Explore more generated architecture diagrams</summary>
+<summary>Show caller, callee and potential change-impact evidence</summary>
 
-#### Operation call paths
-
-[![Static calls reachable from the selected RLM operation](docs/previews/rlm/operation_calls.png)](docs/previews/rlm/operation_calls.png)
-
-#### Possible callback re-entry
-
-[![Potential nested callback path back into RLM completion](docs/previews/rlm/callback_reentry.png)](docs/previews/rlm/callback_reentry.png)
-
-#### Selected module dependencies
-
-[![Dependencies of the selected RLM module](docs/previews/rlm/focus_modules.png)](docs/previews/rlm/focus_modules.png)
-
-#### Repository component overview
-
-[![Repository-wide component overview](docs/previews/rlm/repository_overview.png)](docs/previews/rlm/repository_overview.png)
-
-#### Detailed component architecture
-
-[![Source-grounded detailed component relationships](docs/previews/rlm/component_detail.png)](docs/previews/rlm/component_detail.png)
-
-#### Data flow
-
-[![Modeled data flow through the selected operation](docs/previews/rlm/data_flow.png)](docs/previews/rlm/data_flow.png)
-
-#### Operation workflow
-
-[![Local operation workflow for the selected RLM function](docs/previews/rlm/workflow_detail.png)](docs/previews/rlm/workflow_detail.png)
-
-#### Technology stack
-
-[![Technologies and libraries observed in RLM source](docs/previews/rlm/technology_stack.png)](docs/previews/rlm/technology_stack.png)
+[![Source-linked direct relationships and unresolved calls for RLM._acomplete_impl](docs/previews/rlm/function-relationships.png)](docs/previews/rlm/function-relationships.png)
 
 </details>
 
-Click a preview to see the full-resolution PNG. Static calls, dependencies and possible re-entry paths are source observations, not recorded runtime execution. For full diagrams and the interactive explorer, generate your own run.
+#### 5. When can a child RLM be created instead of a plain model call?
+
+The guided example distinguishes a local Python inspection from a nested model request. Its interactive depth control explains how the depth boundary changes the possible child-versus-leaf decision. It does not execute the RLM or predict the total calls.
+
+[![Interactive max-depth explanation from the actual RLM guide](docs/previews/rlm/recursive-depth.png)](docs/previews/rlm/recursive-depth.png)
+
+The [callback re-entry diagram](docs/previews/rlm/callback_reentry.png) separates the lexical definition, observed calls and a possible callback path. The latter is conditional, not a verified recursive trace.
+
+#### 6. Ask a new question with citations
+
+**Question:** How does a user query travel through the RLM completion pipeline to produce a final answer?
+
+This is the actual output of the separate online Q&A command, using retrieved evidence from the deep intelligence explorer. It finds static call paths and local input witnesses; it also explicitly reports that a complete root-input-to-return witness was not retained. Clicking a citation opens the supporting record, including its source location.
+
+[![Original online repository Q&A report with four cited claims and an explicit evidence gap](docs/previews/rlm/qa-execution.png)](docs/previews/rlm/qa-execution.png)
+
+The source review clarifies one phrase in this answer: `_completion_kwargs` prepares provider arguments, while `_request_completion` performs the provider or supplied-handler request. This is why a citation-validated answer still needs checking.
+
+<details>
+<summary>Inspect the cited evidence and two more original Q&A answers</summary>
+
+**Evidence inspection**
+
+[![Clicked citation highlighted with its typed static data witness and source anchors](docs/previews/rlm/qa-evidence.png)](docs/previews/rlm/qa-evidence.png)
+
+**Question: Which functions enable recursive model calls, and how are those calls controlled?**
+
+The original answer identifies model calls and budget controls but conflates resource budgets with depth. The reviewed source identifies the explicit depth decision in `_make_rlm_query`. See the [callback diagram](docs/previews/rlm/callback_reentry.png) and [source correction](docs/benchmarks/rlm-online-2026-12-31/qa-review.md#recursion-answer-an-important-retrieval-gap).
+
+[![Original recursion Q&A report; see correction above](docs/previews/rlm/qa-recursion.png)](docs/previews/rlm/qa-recursion.png)
+
+**Question: How are query, context, run state and results passed between functions?**
+
+The original report correctly acknowledges the missing end-to-end witness, but misattributes one helper call. `_content_data` is invoked inside `_run_result` to construct event data; it does not forward inputs to `_run_result`. The `sources.manifest()` result is passed as an event argument. See the [source correction](docs/benchmarks/rlm-online-2026-12-31/qa-review.md#data-flow-answer-a-directionattribution-error).
+
+[![Original data-flow Q&A report; see correction above](docs/previews/rlm/qa-dataflow.png)](docs/previews/rlm/qa-dataflow.png)
+
+</details>
+
+All three original Q&A reports, their quality records, and the source review are in [Q&A results and review](docs/benchmarks/rlm-online-2026-12-31/qa-review.md). The screenshots are unedited; the review is separate from the model's original output. To recreate them, follow [Steps 7–8](#7-build-the-evidence-explorer-and-operation-studio).
+
+<details>
+<summary>Explore additional generated diagrams: system context, dependencies, callback, data flow, workflow and technology</summary>
+
+**System context** — candidate boundaries and integrations.
+
+[![CodeMap-generated RLM system context](docs/previews/rlm/system_context.png)](docs/previews/rlm/system_context.png)
+
+**Selected module dependencies** — imports and calls around the selected module.
+
+[![Dependencies of the selected module](docs/previews/rlm/focus_modules.png)](docs/previews/rlm/focus_modules.png)
+
+**Possible callback re-entry** — lexical definition and conditional invocation.
+
+[![Potential nested callback path](docs/previews/rlm/callback_reentry.png)](docs/previews/rlm/callback_reentry.png)
+
+**Repository component overview** — logical roles, not deployed services.
+
+[![Repository component overview](docs/previews/rlm/repository_overview.png)](docs/previews/rlm/repository_overview.png)
+
+**Detailed component architecture** — source ownership and component inventory.
+
+[![Detailed component architecture](docs/previews/rlm/component_detail.png)](docs/previews/rlm/component_detail.png)
+
+**Data flow** — the public wrapper takes query, context and options, receives a structured result and returns the answer field. The local graph does not establish a whole-pipeline value trace.
+
+[![Modeled data flow for the selected operation](docs/previews/rlm/data_flow.png)](docs/previews/rlm/data_flow.png)
+
+**Operation workflow** — the local control-flow overview, not runtime execution.
+
+[![Local operation workflow](docs/previews/rlm/workflow_detail.png)](docs/previews/rlm/workflow_detail.png)
+
+**Technology stack** — observed imports, not a verified installed-dependency list.
+
+[![Observed RLM technology stack](docs/previews/rlm/technology_stack.png)](docs/previews/rlm/technology_stack.png)
+
+</details>
+
+Click any image for full resolution. Questions 1–5 are a documentation walkthrough based on the saved guide. Question 6 shows the separate standalone Q&A reports. To ask a new question against a saved evidence explorer, use [repository Q&A below](#8-ask-your-own-repository-questions).
+
+### Latest online RLM run
+
+| Measurement | Recorded result |
+| --- | ---: |
+| Pipeline stages completed | 14/14 |
+| Files parsed (Python / JS / TS) | 41 / 1 / 70 |
+| Python functions selected / valid summaries | **323 / 322 (99.69%)** |
+| Unique structural call relationships preserved | 2,140 / 2,140 across 64 pages |
+| Core architecture diagrams | 10/10 |
+| Baseline quality checks | 9/9 passed |
+| Baseline elapsed time | 62 min 23.53 s |
+| Baseline LLM attempts / successful / failed | 81 / 75 / 6 |
+| Baseline reported input / output tokens | 141,569 / 91,737 |
+| Guide accepted explanation sections | 11/11 |
+| Guide attempts / successful / failed | 7 / 6 / 1 |
+| Guide reported tokens | 13,275 |
+| Separate Q&A citation-validated reports | 3/3 |
+| Q&A provider attempts / estimated input tokens | 3 / 5,708 |
+| Overall baseline status | **Partial** (one oversized function) |
+
+The source scope of the deep views is Python only. Static validation is not accuracy evaluation. Q&A token counts are local estimates, not provider-billed usage; three accepted reports do not establish answer accuracy. The guide generated 11 accepted explanations but their semantic truth was not independently verified. The baseline runner reported Groq / `openai/gpt-oss-120b`; the guide's saved report does not independently identify its provider/model. See the [latest run methodology and limitations](docs/benchmarks/rlm-online-2026-12-31.md) and [machine-readable measurements](docs/benchmarks/rlm-online-2026-12-31.json).
 
 ## Quick start
 
@@ -229,7 +304,7 @@ Open `.env` in your editor and choose one provider. Use a model available to you
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.1` |
 | xAI (Grok) | `grok` | `XAI_API_KEY` | An API-accessible Grok model |
 
-For example, the following configuration was used for Groq-based development. Replace the placeholder with your own key and adjust the limits to your account:
+For example, the following configuration matches the recorded full run’s model and summary input/output budgets. Adjust the throughput settings to your authorized account limits. Replace the placeholder with your own key and adjust the limits to your account:
 
 ```dotenv
 LLM_PROVIDER=groq
@@ -242,7 +317,7 @@ LLM_MAX_INPUT_TOKENS=4500
 LLM_MAX_OUTPUT_TOKENS=2500
 LLM_TPM_LIMIT=8000
 LLM_SUMMARY_WORKERS=2
-LLM_SUMMARY_TOKENS_PER_FUNCTION=160
+LLM_SUMMARY_TOKENS_PER_FUNCTION=240
 ```
 
 For OpenAI or Grok, change the provider, model and key variable. Remove any unused key values and provider-specific endpoint overrides. The adapter also supports configurable OpenAI-compatible endpoints; consult `.env.example` and `src/ai/llm_client.py`.
@@ -367,42 +442,83 @@ cat "$GUIDE/explanation_report.json"
 
 Record the source and CodeMap revisions, provider/model, coverage, request counts, reported tokens, elapsed time and quality-gate status. Keep baseline and guide request accounting separate. A partial run is not an end-to-end success, even if its static validation passes.
 
-### 7. Optional: build deep intelligence and open the interactive workspace
+### 7. Build the evidence explorer and operation studio
 
-Use the same source checkout and set `SRC` and `FOCUS` as shown in Step 5, even if the convenience runner created the baseline. If you skipped live analysis, prepare the source without running setup.py, then omit `--run-dir "$RUN"` to let the intelligence pipeline create its own offline baseline.
+The Q&A run uses the **existing baseline** instead of regenerating function summaries. Set `SRC`, `FOCUS` and `RUN` to the exact checkout and baseline from Steps 5–6. Do not change the source or include-test settings between stages.
 
 ```bash
-export INTEL="$CODEMAP_STORE/rlm-intelligence-$(date +%Y%m%d_%H%M%S)"
+export INTEL="$CODEMAP_STORE/rlm-intelligence-$(date +%Y%m%d-%H%M%S)"
 
-python -m src.intelligence_pipeline run \
-  --source "$SRC" \
-  --run-dir "$RUN" \
-  --output-dir "$INTEL" \
-  --project-name RLM \
-  --focus "$FOCUS" \
-  --operation-limit 6 \
-  --live --max-requests 9 \
-  --semantic-cache-dir "$CODEMAP_STORE/semantic-cache"
+python -u -m src.intelligence_pipeline run \
+  --source "$SRC" --run-dir "$RUN" \
+  --output-dir "$INTEL" --project-name RLM \
+  --focus "$FOCUS" --operation-limit 6 --until explorer
 
 python -m src.intelligence_pipeline verify --output-dir "$INTEL"
 ```
 
-For entirely offline deep analysis, remove `--live`, `--max-requests 9` and `--semantic-cache-dir "$CODEMAP_STORE/semantic-cache"`. If reusing a baseline, its source and test-inclusion settings must match the intelligence run. An offline baseline does not need a key; `--live` enriches the semantic stage, not the initial baseline.
+This reproduces the offline explorer-building prefix used for the new Q&A reports: knowledge graph, call resolution, operation journeys, bounded data flow, state/effects, infrastructure and the interactive evidence explorer. It makes no additional LLM requests. The partial baseline with a passed quality gate is usable; a failed quality gate or changed source must be investigated rather than bypassed.
 
-Open the saved HTML reports in a browser:
+Omit `--run-dir "$RUN"` to create a new **offline** baseline inside the intelligence run. Omit `--until explorer` to build the operation studio as well. If you already built the prefix, continue it without changing settings:
 
-- `$INTEL/explorer/index.html` — architecture explorer.
-- `$INTEL/studio/operation_studio.html` — operation journeys, call paths and data dependencies.
+```bash
+python -m src.intelligence_pipeline run \
+  --source "$SRC" --run-dir "$RUN" \
+  --output-dir "$INTEL" --project-name RLM \
+  --focus "$FOCUS" --operation-limit 6 --resume
+```
 
-Or launch the local workspace:
+For a new intelligence run with additional online semantic explanations, use a fresh `INTEL` and add `--live --max-requests 9 --semantic-cache-dir "$CODEMAP_STORE/semantic-cache"`. This is optional and distinct from the baseline and standalone guide. Do not change the settings when resuming an existing prefix.
+
+Open the relevant generated reports:
+
+```bash
+open "$INTEL/explorer/index.html"
+# If you built the studio:
+open "$INTEL/studio/operation_studio.html"
+```
+
+On Linux, use `xdg-open`. To explore more features, launch the local workspace:
 
 ```bash
 python -m codemap_workspace --source-root .. --runs-dir "$CODEMAP_STORE" --port 8765
 ```
 
-Visit **http://127.0.0.1:8765** and select the intelligence run. Explore the operations, data paths, state effects, architecture comparison and repository intelligence tools. Stop the server with Ctrl+C. Keep it on your local machine; it is not a public multi-user service.
+Visit **http://127.0.0.1:8765** and choose the intelligence run. The workspace supports operation, path, effect, Q&A, impact and revision-comparison tools on the appropriate verified saved evidence. Keep the server local; it is not a hardened public multi-user application.
 
-### 8. Analyze other languages
+### 8. Ask your own repository questions
+
+After Step 7 builds and verifies the explorer, reproduce the three reported Q&A questions:
+
+```bash
+export QA="$CODEMAP_STORE/rlm-qa-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$QA"
+
+while IFS='|' read -r NAME QUESTION; do
+  python -u -m src.ai.repository_qa ask \
+    --explorer-dir "$INTEL/explorer" --operation "$FOCUS" \
+    --question "$QUESTION" --output-dir "$QA/$NAME" \
+    --live --max-facts 14 --max-input-tokens 4500 --max-output-tokens 1800
+  python -m src.ai.repository_qa verify \
+    --explorer-dir "$INTEL/explorer" --output-dir "$QA/$NAME"
+done <<'EOF'
+execution|How does a user query travel through the RLM completion pipeline to produce a final answer?
+recursion|Which functions enable recursive model calls, and how are those calls controlled?
+dataflow|How are query, context, run state and results passed between functions, and where does the available static evidence stop?
+EOF
+
+open "$QA/execution/answer.html"
+open "$QA/recursion/answer.html"
+open "$QA/dataflow/answer.html"
+```
+
+Remove `--live` to retrieve ranked evidence without a model answer. Each online question uses bounded evidence from the selected operation. Inspect the report's citations and unresolved dependencies. A citation-validated status is not a correctness score. The [actual results and source corrections](docs/benchmarks/rlm-online-2026-12-31/qa-review.md) show why this distinction matters.
+
+For an interactive terminal session using the same explorer, use `python -m src.ai.repository_qa chat --explorer-dir "$INTEL/explorer" --output-dir "$CODEMAP_STORE/qa-chat-$(date +%Y%m%d-%H%M%S)" --operation "$FOCUS" --live`. Questions are independent, not conversational memory. Delete `--live` for evidence-only retrieval.
+
+For **change impact**, **operation path visualization** and **revision comparison**, follow the [user guide](docs/user_guide.md#5-ask-questions-and-inspect-change-impact). These tools require their documented evidence or verified comparable runs, and report static candidates, not proven breakages.
+
+### 9. Analyze other languages
 
 For JavaScript, TypeScript, Java, Go or mixed-language repositories, install the language parsers from Step 2, then run:
 
@@ -417,7 +533,7 @@ python setup.py https://github.com/expressjs/express \
 
 Unified mode generates static source, dependency and call graphs. The deep Python workflow, interprocedural lineage and intelligence tools are not yet available at the same level for other languages.
 
-### 9. Common command options
+### 10. Common command options
 
 | Option | Purpose |
 | --- | --- |
@@ -431,7 +547,7 @@ Unified mode generates static source, dependency and call graphs. The deep Pytho
 | `--skip-structural-render` | Keep Mermaid sources without optional PNG rendering |
 | `--output-dir runs/my-run` | Store artifacts in a fresh run directory |
 
-### 10. Troubleshooting and testing
+### 11. Troubleshooting and testing
 
 | Issue | What to check |
 | --- | --- |
@@ -544,6 +660,32 @@ flowchart TD
 
 LangGraph orchestrates the stages, with bounded recovery in the Python analysis route. The existing sequential engine remains available. Durable checkpoints currently require the Python LangGraph route and an explicit output directory.
 
+The saved Python evidence also supports a separate deep intelligence path:
+
+```mermaid
+flowchart TD
+    A["Saved baseline evidence"] --> B["Typed knowledge graph"]
+    B --> C["Static call resolution"]
+    C --> D["Operation journeys"]
+    D --> E["Bounded data lineage and effects"]
+    E --> F["Infrastructure and optional semantics"]
+    F --> G["Verified evidence explorer"]
+    G --> H["Ranked fact retrieval"]
+    H --> I["Optional model answer with citations"]
+    G --> J["Path, impact and revision tools"]
+```
+
+| Stage | Produces | Why it matters |
+| --- | --- | --- |
+| Source ingestion and language parsing | File inventory, functions, classes, imports, calls, source anchors | Explicit coverage, no need to execute the target |
+| Function selection and optional enrichment | Prioritized summaries and pattern labels | Bound model calls; retain all indexed static structure |
+| Evidence and view planning | Components, focus workflow, local lineage, integration candidates | Explain architecture from stable source records |
+| Rendering and static quality gate | PNG/SVG, HTML-compatible view data, JSON | Verify artifact and reference consistency |
+| Deep graph analysis | Typed call candidates, bounded paths, argument/return, state/effect observations | Follow relationships across functions rather than reading isolated summaries |
+| Guide replay / Q&A | Worked examples, navigable views or scoped ranked facts plus optional model claims | Reopen saved analyses and inspect supporting evidence without re-running all summaries |
+
+The Q&A engine ranks source-derived facts using lexical/BM25-style retrieval with bounded typed graph expansion and optional constrained answer generation. It checks claim shape and citation membership; a valid evidence ID is not proof of semantic entailment. See the [architecture guide](docs/architecture.md) for details.
+
 ```bash
 python setup.py --help
 python -m unittest discover -s tests -v
@@ -605,6 +747,8 @@ Keep complete runs and their generated HTML outside the Git checkout on a persis
 See [persistent run storage and deployment boundaries](docs/run-storage.md) for creating runs directly on a persistent volume, recovering existing local outputs, reusing compatible function summaries, and future website deployment. The current local workspace is not a production multi-user service.
 
 ## Repository testing
+
+The [latest online RLM case study](docs/benchmarks/rlm-online-2026-12-31.md) records the full function-summary run and online guide separately.
 
 The **earlier offline integration benchmark** (before selective summarization) covered five public repositories, all five supported languages and both analysis routes: **7 completed runs, 0 quality-gate errors, 43 verified PNGs and 244 passing regression tests**. “Parsed” excludes explicitly empty source files; warnings are retained.
 
