@@ -6,7 +6,7 @@ CodeMap turns a GitHub repository or a local source directory into source-ground
 
 Run it offline without an API key, or enrich Python analysis with a configured LLM provider. By default, only **100 prioritized Python functions** receive LLM summaries; static analysis still covers the full indexed codebase.
 
-[Quick start](#quick-start) · [Full online run](#5-reproduce-the-rlm-example-with-ai-enabled) · [RLM walkthrough](#real-repository-example-rlm) · [Saved analyses](#save-and-reopen-completed-analyses) · [Benchmark results](#repository-testing)
+[Quick start](#quick-start) · [Full online run](#5-reproduce-the-rlm-example-with-ai-enabled) · [RLM walkthrough](#real-repository-example-rlm) · [Output previews](#generated-output-previews) · [Saved analyses](#save-and-reopen-completed-analyses) · [Benchmark results](#repository-testing)
 
 [User guide](docs/user_guide.md) · [Architecture](docs/architecture.md) · [Diagram replay](docs/diagram-replay.md) · [GitHub issues](https://github.com/purvi1508/CodeMap/issues)
 
@@ -41,7 +41,74 @@ The repository guide combines:
 
 Unlike an isolated prompt about a repository, these views share a static source index, stable function identities and call evidence. You can navigate from a conceptual explanation to the supporting code relationships without asking the model again. This is a traceability advantage, not a claim of superior accuracy without a comparative benchmark.
 
-Generated images, report bundles and full runs are no longer versioned as product output. [Historical benchmark evidence](docs/benchmarking.md) remains available; use the reproducible commands to create fresh output.
+Full run directories and interactive report bundles are stored separately from Git. A small, curated set of real output images is included for documentation. [Historical benchmark evidence](docs/benchmarking.md) remains available; use the reproducible commands below to create fresh output.
+
+### Generated output previews
+
+These are actual CodeMap outputs from the saved RLM analysis of commit `4073348b`, replayed without new API calls. The guide reuses saved AI summaries, which have not been independently verified. Images are static previews; follow [Steps 5–6](#5-reproduce-the-rlm-example-with-ai-enabled) to generate the interactive version.
+
+#### Repository reading guide
+
+Start with a worked example that explains the purpose of the repository, what each operation does and how it connects to the underlying source.
+
+[![RLM reading guide with a worked example and architecture navigation](docs/previews/rlm/repository-guide.png)](docs/previews/rlm/repository-guide.png)
+
+#### System context
+
+Understand the boundaries of the project, its entry-point candidates, output candidates and observed integration APIs.
+
+[![CodeMap-generated RLM system context diagram](docs/previews/rlm/system_context.png)](docs/previews/rlm/system_context.png)
+
+#### Package responsibilities
+
+See the main responsibilities and the static imports and calls between logical groups.
+
+[![CodeMap-generated RLM package responsibilities diagram](docs/previews/rlm/application_architecture.png)](docs/previews/rlm/application_architecture.png)
+
+#### Function explorer
+
+Inspect one of the indexed symbols, locate its source, read its available summary and follow its call relationships. The Back to guide control returns to the previous walkthrough step.
+
+[![RLM function explorer with source links, purpose, inputs and outputs](docs/previews/rlm/function-explorer.png)](docs/previews/rlm/function-explorer.png)
+
+<details>
+<summary>Explore more generated architecture diagrams</summary>
+
+#### Operation call paths
+
+[![Static calls reachable from the selected RLM operation](docs/previews/rlm/operation_calls.png)](docs/previews/rlm/operation_calls.png)
+
+#### Possible callback re-entry
+
+[![Potential nested callback path back into RLM completion](docs/previews/rlm/callback_reentry.png)](docs/previews/rlm/callback_reentry.png)
+
+#### Selected module dependencies
+
+[![Dependencies of the selected RLM module](docs/previews/rlm/focus_modules.png)](docs/previews/rlm/focus_modules.png)
+
+#### Repository component overview
+
+[![Repository-wide component overview](docs/previews/rlm/repository_overview.png)](docs/previews/rlm/repository_overview.png)
+
+#### Detailed component architecture
+
+[![Source-grounded detailed component relationships](docs/previews/rlm/component_detail.png)](docs/previews/rlm/component_detail.png)
+
+#### Data flow
+
+[![Modeled data flow through the selected operation](docs/previews/rlm/data_flow.png)](docs/previews/rlm/data_flow.png)
+
+#### Operation workflow
+
+[![Local operation workflow for the selected RLM function](docs/previews/rlm/workflow_detail.png)](docs/previews/rlm/workflow_detail.png)
+
+#### Technology stack
+
+[![Technologies and libraries observed in RLM source](docs/previews/rlm/technology_stack.png)](docs/previews/rlm/technology_stack.png)
+
+</details>
+
+Click a preview to see the full-resolution PNG. Static calls, dependencies and possible re-entry paths are source observations, not recorded runtime execution. For full diagrams and the interactive explorer, generate your own run.
 
 ## Quick start
 
