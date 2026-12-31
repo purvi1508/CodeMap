@@ -772,20 +772,6 @@ The reconstructed offline/mocked-provider regression suite passed **268 tests**,
 
 Replaying the new selector on the saved Healthchecks evidence chose **100/782** functions (87.21% fewer eligible summary records), including the explicit ping focus. The saved FastAPI Python snapshot has 71 functions; all 71 fit the default cap. These tests use existing static facts, not fresh provider responses or runtime traces. Complexity/decorator information was unavailable in these archived facts, so the replay uses the other available signals. See the [new benchmark protocol and raw replay data](docs/benchmarks/selective_summaries.md).
 
-## Roadmap
-
-- [x] Provider abstraction for the Python route (live validation depends on credentials)
-- [x] LangGraph orchestration, bounded recovery and Python checkpoints
-- [x] Unified static analysis for Python, JavaScript, TypeScript, Java and Go
-- [x] Source-linked architecture views, deployment declarations and quality reporting
-- [ ] Deeper cross-language call resolution and operation-level lineage
-- [x] Interactive local web explorer and Python reading guide
-- [x] Groq fallback credentials and saved Python diagram replay
-- [ ] Hosted multi-user analysis jobs, persistent artifact catalog and authenticated result access
-- [x] Configurable and auditable selective function summaries
-- [ ] Calibrated live cost and latency estimation; measured semantic quality
-- [ ] Marketplace skill packaging
-
 ## License
 
 See [LICENSE](LICENSE) for the CodeMap license. Example repositories retain their respective upstream licenses; they are referenced only as analysis targets.
