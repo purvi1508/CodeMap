@@ -285,6 +285,12 @@ def build_workflow(ingestion, evidence, profile, component_model, output_dir,
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    from .focus_maps import captions, nested_reentry
+    result["nested_reentry"] = nested_reentry(index, evidence, core.id)
+    result["operation_captions"] = captions(evidence, core.id, offline)
+    stats = result["operation_captions"]
+    if stats["requests"]:
+        print(f"  Operation captions: {len(stats['labels'])} labels, {stats['requests']} batches, {stats['failed_batches']} failed")
     filename = "workflow_model_offline.json" if offline else "workflow_model.json"
     path = output_dir / filename
     temp = path.with_suffix(".json.tmp")

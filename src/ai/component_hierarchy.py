@@ -174,6 +174,10 @@ def hierarchical_groups(evidence, profile, base_groups):
         n=estimate(SYSTEM,prompt_for(rows,profile))
         return n<=max_input and (tpm<=0 or max_output>0 and n+max_output<=tpm)
 
+    retained = set()
+    def origin(g):
+        return "deterministic_fallback" if tuple(sorted(g["module_ids"])) in retained else "llm_hierarchical_grouping"
+
     def invoke(units, rows, *, phase):
         nonlocal client, stopped
         if stopped or audit["request_attempts"]>=max_calls or not fits(rows):
@@ -190,11 +194,33 @@ def hierarchical_groups(evidence, profile, base_groups):
                 client=make_client()
             raw=request(client,prompt,max_output)
             stage = "membership_validation"
+            # A packaging role alone cannot establish a packaging boundary.
+            # Only repair a role on known non-packaging units, then revalidate all IDs.
+            if isinstance(raw, dict) and isinstance(raw.get("components"), list):
+                for item in raw["components"]:
+                    if not isinstance(item, dict) or item.get("role") != "packaging":
+                        continue
+                    members = item.get("module_ids")
+                    if isinstance(members, list) and members and all(
+                            isinstance(u, str) and u in subset and u not in packaging for u in members):
+                        item["role"] = "unknown"
+                        record["corrected_roles"] = record.get("corrected_roles", 0) + 1
             validated=cm.validate_groups(raw,subset,packaging)
             result=[]
             for group in validated:
                 mids=sorted(mid for uid in group["module_ids"] for mid in subset[uid]["module_ids"])
-                result.append({**group,"module_ids":mids})
+                mixed = len({auxiliary(files[m]) for m in mids}) > 1
+                collapsed = len(group["module_ids"]) >= 6 and len({m.rpartition(".")[0] for m in mids}) == 1
+                if mixed or collapsed:
+                    # Keep validated sibling groups. A mixed group falls back
+                    # to its original evidence units without an extra request.
+                    key = "mixed_scope_units" if mixed else "overmerged_units"
+                    record[key] = record.get(key, 0) + len(group["module_ids"])
+                    for uid in group["module_ids"]:
+                        retained.add(tuple(sorted(subset[uid]["module_ids"])))
+                        result.append(subset[uid])
+                else:
+                    result.append({**group,"module_ids":mids})
             audit["accepted_requests"]+=1
             record["status"]="accepted"
             return result
@@ -234,12 +260,17 @@ def hierarchical_groups(evidence, profile, base_groups):
     if max_calls==0:
         return groups, origins, audit
 
+    from .package_roles import auxiliary
+    files = {m["id"]: m["file"] for m in evidence["modules"]}
+    def secondary(group):
+        return all(auxiliary(files[mid]) for mid in group["module_ids"])
+    groups.sort(key=secondary)
     units,rows=compact_rows(groups,evidence,profile)
     global_rejected = False
     if fits(rows):
         result=invoke(units,rows,phase="global")
         if result is not None:
-            return result,{cm.stable_id(g["module_ids"]):"llm_hierarchical_grouping" for g in result},audit
+            return result,{cm.stable_id(g["module_ids"]):origin(g) for g in result},audit
         global_rejected = True
         if stopped or len(rows)<2 or audit["request_attempts"]>=max_calls:
             return groups,origins,audit
@@ -274,7 +305,7 @@ def hierarchical_groups(evidence, profile, base_groups):
         if result is not None:
             merged.extend(result)
             for g in result:
-                origins[cm.stable_id(g["module_ids"])]="llm_hierarchical_grouping"
+                origins[cm.stable_id(g["module_ids"])]=origin(g)
         elif not stopped and len(chunk)>1 and audit["request_attempts"]<chunk_budget:
             # Breadth-first recovery prevents one broken group starving
             # all other package units. No unchanged request is repeated.
@@ -293,7 +324,7 @@ def hierarchical_groups(evidence, profile, base_groups):
         final=invoke(units2,rows2,phase="global_synthesis")
         audit["global_synthesis"]="accepted" if final is not None else "rejected"
         if final is not None:
-            return final,{cm.stable_id(g["module_ids"]):"llm_hierarchical_grouping" for g in final},audit
+            return final,{cm.stable_id(g["module_ids"]):origin(g) for g in final},audit
     else:
         audit["global_synthesis"]="not_affordable_or_no_accepted_batches_or_unchanged_failed_workload"
     return merged,{cm.stable_id(g["module_ids"]):origins.get(cm.stable_id(g["module_ids"]),"deterministic_fallback")

@@ -53,6 +53,9 @@ TECHNOLOGIES = {
     "langchain_core": ("LangChain", "llm_orchestration", "langchain"),
     "langchain_openai": ("LangChain OpenAI", "llm_client", "langchain"),
     "langgraph": ("LangGraph", "llm_orchestration", "langgraph"),
+    "litellm": ("LiteLLM", "llm_client", "python-package"),
+    "RestrictedPython": ("RestrictedPython", "restricted_execution", "python-package"),
+    "dotenv": ("dotenv", "configuration", "python-package"),
     "openai": ("OpenAI SDK", "llm_client", "openai"),
     "groq": ("Groq SDK", "llm_client", "groq"),
     "anthropic": ("Anthropic SDK", "llm_client", "anthropic"),
@@ -109,12 +112,15 @@ def dedup_refs(refs):
 
 
 def technology_profile(evidence):
+    from .package_roles import library_files
+    local = {Path(f).parent.name for f in library_files(evidence)
+             if f.endswith("/__init__.py") and len(Path(f).parts) == 3 and f.startswith("src/")}
     groups = {}
     for imp in evidence.get("imports", []):
         if imp.get("kind") == "internal_static_candidate":
             continue
         root = str(imp.get("import_module", "")).split(".", 1)[0]
-        if not root:
+        if not root or root in local:
             continue
         info = TECHNOLOGIES.get(root)
         if not info:
@@ -183,6 +189,13 @@ def classify_system(evidence, technologies):
             interface_refs)
 
     cli_entries = [e for e in entries if e.get("kind") in {"click_command","typer_command","django_management_command","django_management_launcher"}]
+    from .package_roles import auxiliary, library_files
+    library = library_files(evidence)
+    if (not interface_refs and not scripts and not cli_entries and len(library) >= 3
+            and guards and all(auxiliary((g.get("source") or {}).get("file", "")) for g in guards)):
+        add("Python library with auxiliary scripts", "source_layout_candidate",
+            "Importable package present. All observed main guards are in auxiliary directories.",
+            [{"file": f} for f in library] + [g.get("source") for g in guards])
     if scripts or cli_entries or (guards and categories["command_line"]):
         add("CLI application", "supported_by_entry_point_evidence",
             "Package command, framework command declaration, or runnable main guard plus command-line library import.",

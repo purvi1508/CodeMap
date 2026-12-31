@@ -28,6 +28,21 @@ def _valid_summary(value):
             all(isinstance(value.get(key), str) and value[key].strip() for key in FIELDS))
 
 
+def load_previous_summaries(previous, current, ids):
+    """Only import complete summaries for the same indexed Python snapshot."""
+    def snapshot(folder):
+        data = json.loads((folder / "code_model.json").read_text(encoding="utf-8"))
+        rows = [(f["path"], f["sha256"]) for f in data["files"] if f["language"] == "python"]
+        if not rows or any(not digest for _, digest in rows):
+            raise ValueError("Missing Python source fingerprints")
+        return sorted(rows)
+
+    if snapshot(previous) != snapshot(current):
+        raise ValueError("Python source fingerprints changed")
+    data = json.loads((previous / "function_llm_summaries.json").read_text(encoding="utf-8"))
+    return {fid: data[fid] for fid in ids if _valid_summary(data.get(fid))}
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -254,12 +269,20 @@ Example: {"F1":{"purpose":"Normalize input","inputs":"Text","outputs":"Normalize
         ids = [ctx["function_id"] for ctx in contexts]
         if not all(ids) or len(ids) != len(set(ids)):
             raise ValueError("Missing or duplicate function IDs.")
+        summaries = {}
+        previous = os.getenv("CODEMAP_REUSE_RUN", "").strip()
+        if previous:
+            source = Path(previous).expanduser().resolve() / "codemap"
+            summaries = load_previous_summaries(source, output_path.parent, ids)
+            print(f"  Reused {len(summaries)} validated summaries from the previous run")
+            contexts = [c for c in contexts if c["function_id"] not in summaries]
+        reused = len(summaries)
         batches, oversized = self.plan_batches(contexts)
         maximum = (self.max_recovery_calls if self.max_recovery_calls is not None
                    else 2 * len(batches))
         budget = _RecoveryBudget(maximum)
-        summaries = {ctx["function_id"]: "ERROR: Function exceeds configured token budget."
-                     for ctx in oversized}
+        summaries.update({ctx["function_id"]: "ERROR: Function exceeds configured token budget."
+                          for ctx in oversized})
         write_lock = threading.Lock()
         diagnostics = output_path.with_name("function_summary_diagnostics.json")
 
@@ -313,7 +336,7 @@ Example: {"F1":{"purpose":"Normalize input","inputs":"Text","outputs":"Normalize
             valid = sum(_valid_summary(s) for s in summaries.values())
             self._save_checkpoint(diagnostics, {
                 "status": status if valid == len(ids) else "partial",
-                "functions_requested": len(ids), "valid_summaries": valid,
+                "functions_requested": len(ids), "valid_summaries": valid, "reused_summaries": reused,
                 "missing_or_invalid": len(ids)-valid,
                 "oversized_functions": len(oversized), "planned_requests": len(batches),
                 "maximum_recovery_requests": maximum,

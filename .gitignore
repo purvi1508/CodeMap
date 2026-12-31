@@ -40,3 +40,7 @@ dist/
 runs/
 .codemap-checkpoint/
 .env
+# Retired generated example outputs (keep benchmark evidence and prose)
+/docs/images/
+/docs/examples/rlm/interactive-reports.zip
+/docs/examples/rlm/focus/*.svg

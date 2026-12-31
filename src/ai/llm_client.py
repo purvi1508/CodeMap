@@ -13,20 +13,20 @@ def create_llm():
 
     # Groq
     if provider == "groq":
-        api_key = os.getenv("GROQ_API_KEY")
+        from .groq_failover import GroqPool
 
-        if not api_key:
+        primary = os.getenv("GROQ_API_KEY", "").strip()
+        if not primary:
             raise ValueError("GROQ_API_KEY is required.")
+        extras = os.getenv("GROQ_FALLBACK_KEYS", "").split(",")
+        keys = tuple(dict.fromkeys([primary] + [k.strip() for k in extras if k.strip()]))
+        model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
-        return ChatOpenAI(
-            model=os.getenv(
-                "LLM_MODEL", "openai/gpt-oss-120b"
-            ),
-            base_url="https://api.groq.com/openai/v1",
-            api_key=api_key,
-            temperature=0,
-            max_retries=0,
-        )
+        def make_client(key):
+            return ChatOpenAI(model=model, base_url="https://api.groq.com/openai/v1",
+                              api_key=key, temperature=0, max_retries=0)
+
+        return make_client(primary) if len(keys) == 1 else GroqPool(keys, make_client)
 
     # Grok / xAI
     elif provider in {"grok", "xai"}:

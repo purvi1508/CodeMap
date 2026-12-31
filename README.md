@@ -6,7 +6,7 @@ CodeMap turns a GitHub repository or a local source directory into source-ground
 
 Run it offline without an API key, or enrich Python analysis with a configured LLM provider. By default, only **100 prioritized Python functions** receive LLM summaries; static analysis still covers the full indexed codebase.
 
-[Quick start](#quick-start) · [Real repository example](#real-repository-example-healthchecks) · [Languages](#language-support) · [Benchmark results](#repository-testing)
+[Quick start](#quick-start) · [RLM walkthrough](#real-repository-example-rlm) · [Saved analyses](#save-and-reopen-completed-analyses) · [Languages](#language-support) · [Benchmark results](#repository-testing)
 
 ## What you get
 
@@ -16,36 +16,30 @@ Run it offline without an API key, or enrich Python analysis with a configured L
 - **Workflow and data flow:** source-linked control flow and data lineage for a selected Python operation.
 - **Technology stack:** technology indicators derived from code and supported configuration.
 - **Large codebases:** paginated structural and unified graphs with complete saved page plans.
+- **Repository reading guide:** explanations of what happens, why it matters and how it connects to source evidence.
+- **Function explorer:** inspect a function, follow call relationships and navigate back through the guide.
+- **Saved-run replay:** rebuild Python views and reopen the HTML without repeating function summarization.
 - **Quality and usage reports:** structural validation, coverage, warnings and reported LLM usage.
 
 Diagrams use readable labels, grouped boundaries, consistent colors, local icons and a legend. Graphviz produces SVG and PNG; text and JSON provide the details behind each node.
 
-## Real repository example: Healthchecks
+## Real repository example: RLM
 
-[Healthchecks](https://github.com/healthchecks/healthchecks) is an open-source Django application for monitoring scheduled jobs. The example below comes from a real checkout, not a mock architecture or a hand-drawn diagram.
+[Recursive Language Models](https://github.com/grishahq/recursive-llm/tree/4073348b1cdaf115f76f70b30d49752de3c31277) illustrates how CodeMap connects a repository's purpose to its implementation. The pinned Python snapshot has 41 modules and 323 functions; its JavaScript and TypeScript files are recorded separately in Python mode.
 
-![Healthchecks declared Docker deployment: web, PostgreSQL and the Dockerfile](docs/images/healthchecks/deployment_architecture.png)
+The [RLM walkthrough](docs/examples/rlm/focus/README.md) follows a completion request from the public API through its implementation, and explains a possible nested-callback path. Generate the diagrams and interactive guide locally using Steps 5–6 below.
 
-*The declaration shows a web service, PostgreSQL and the build recipe. The startup-dependency arrow describes Compose configuration, not an observed network request.*
+The repository guide combines:
 
-![Healthchecks system context, entry and integration candidates](docs/images/healthchecks/system_context.png)
+- A conceptual explanation of the problem the repository solves, what each stage does, and why it matters.
+- A worked example for the pinned RLM snapshot (other Python projects get a general guide).
+- Focused architecture, dependency, call-path, callback, data-flow and technology views when supported by the available evidence.
+- A searchable function explorer with source anchors, direct callers and callees, a selected entry-to-function path when one is found, and back/forward navigation.
+- Optional AI explanations grounded in saved evidence, with accepted sections, issues and usage recorded separately.
 
-*Static system context. Candidate labels are intentional: CodeMap does not claim verified external runtime behavior.*
+Unlike an isolated prompt about a repository, these views share a static source index, stable function identities and call evidence. You can navigate from a conceptual explanation to the supporting code relationships without asking the model again. This is a traceability advantage, not a claim of superior accuracy without a comparative benchmark.
 
-### Explore the generated diagrams
-
-| Diagram | Full-resolution PNG | Scalable SVG |
-|---|---|---|
-| System context | [PNG](docs/images/healthchecks/system_context.png) | [SVG](docs/images/healthchecks/system_context.svg) |
-| Application architecture | [PNG](docs/images/healthchecks/application_architecture.png) | [SVG](docs/images/healthchecks/application_architecture.svg) |
-| Declared deployment | [PNG](docs/images/healthchecks/deployment_architecture.png) | [SVG](docs/images/healthchecks/deployment_architecture.svg) |
-| Operation data flow | [PNG](docs/images/healthchecks/data_flow.png) | [SVG](docs/images/healthchecks/data_flow.svg) |
-| Ping operation workflow | [PNG](docs/images/healthchecks/workflow_detail.png) | [SVG](docs/images/healthchecks/workflow_detail.svg) |
-| Technology stack | [PNG](docs/images/healthchecks/technology_stack.png) | [SVG](docs/images/healthchecks/technology_stack.svg) |
-
-Read the [example walkthrough](docs/examples/healthchecks/README.md), [node-by-node explanations](docs/examples/healthchecks/node_explanations.md), [quality report](docs/examples/healthchecks/quality_report.md) and [pipeline report](docs/examples/healthchecks/pipeline_report.json).
-
-A second example covers a mixed-language repository: [Full Stack FastAPI Template deployment](docs/images/fastapi/deployment_architecture.svg), [unified components](docs/images/fastapi/components_0001.svg) and [entry-point candidates](docs/images/fastapi/entry_points_0001.svg).
+Generated images, report bundles and full runs are no longer versioned as product output. [Historical benchmark evidence](docs/benchmarking.md) remains available; use the reproducible commands to create fresh output.
 
 ## Quick start
 
@@ -172,6 +166,8 @@ For example, the following configuration was used for Groq-based development. Re
 LLM_PROVIDER=groq
 LLM_MODEL=openai/gpt-oss-120b
 GROQ_API_KEY=your_api_key_here
+# Optional authorized fallback credentials, comma-separated
+# GROQ_FALLBACK_KEYS=key2,key3
 
 LLM_MAX_INPUT_TOKENS=4500
 LLM_MAX_OUTPUT_TOKENS=2500
@@ -182,14 +178,19 @@ LLM_SUMMARY_TOKENS_PER_FUNCTION=160
 
 For OpenAI or Grok, change the provider, model and key variable. Remove any unused key values and provider-specific endpoint overrides. The adapter also supports configurable OpenAI-compatible endpoints; consult `.env.example` and `src/ai/llm_client.py`.
 
+Groq fallback credentials are used on rate-limit responses with cooldown tracking. They do not increase a shared organization quota; use only authorized credentials within the provider's limits.
+
 **Do not commit your API keys.** Verify that `.env` is ignored with `git check-ignore .env`. If it is not ignored, add `.env` to your local ignore configuration before continuing. Live analysis can send selected source code or source-derived facts to your configured provider, and can incur API charges. Use offline analysis for sensitive or unapproved repositories.
 
 ### 5. Reproduce the RLM example with AI enabled
 
+[Read the RLM walkthrough and callback path](docs/examples/rlm/focus/README.md). The Python workflow can use up to two additional requests for optional function captions. Set `LLM_DIAGRAM_MAX_CALLS=0` to disable those requests or use `--offline` to skip all provider calls.
+
 Clone the target repository separately so later stages can verify the same source. If it already exists, use that checkout instead of cloning again.
 
 ```bash
-git clone https://github.com/ysz/recursive-llm ../rlm-example
+git clone https://github.com/grishahq/recursive-llm ../rlm-example
+git -C ../rlm-example checkout --detach 4073348b1cdaf115f76f70b30d49752de3c31277
 export SRC="$(cd ../rlm-example && pwd)"
 export FOCUS='src/rlm/core.py::RLM.acomplete'
 export RUN="runs/rlm-live-$(date +%Y%m%d_%H%M%S)"
@@ -208,9 +209,23 @@ python setup.py "$SRC" \
 
 The default selection cap is 100 important functions for LLM summaries; static analysis still indexes the supported source. Changing `--batch-size` only changes the upper bound per request. The planner also respects token budgets, and parallel workers share a rate limiter. Runtime depends on the repository, model and provider limits.
 
-The remote repository may have changed since the demo. Check the recorded commit and replace the focus if that function has moved or been renamed. The published demo did not record a commit, so the exact results are not guaranteed to reproduce.
+The checkout above pins the source used by the guided example. For another revision, verify the focus and expect different results. AI output can vary between runs. For exhaustive function summaries, use `--summary-limit 0` instead of 100; some functions may still exceed the token budget.
 
-### 6. Build deep intelligence and open the interactive workspace
+### 6. Generate the repository guide and explore functions
+
+After Step 5, reuse the saved run to create the interactive reading guide:
+
+```bash
+export GUIDE="runs/rlm-guide-$(date +%Y%m%d_%H%M%S)"
+python -m src.replay_diagrams --run-dir "$RUN" --output-dir "$GUIDE" --online
+open "$GUIDE/CodeMap_Replay.html"  # macOS; use xdg-open on Linux
+```
+
+Remove `--online` to rebuild views without any provider calls. Online guide generation uses a bounded set of evidence-based explanation requests rather than repeating all function summaries. Inspect `explanation_report.json` for accepted sections, problems and reported usage. When opening an already generated guide, no new provider requests are needed.
+
+In the guide, select **Start here**, follow the worked example, click **Inspect** to explore the corresponding function, then use Back to return to the previous step. Static paths are candidates rather than runtime traces. See the [replay guide](docs/diagram-replay.md).
+
+### 7. Optional: build deep intelligence and open the interactive workspace
 
 Use the same source checkout. If you skipped live analysis, first clone RLM and set `SRC` and `FOCUS` using the preparation commands in Step 5 (without running setup.py), then omit `--run-dir "$RUN"` to let the intelligence pipeline create its own offline baseline.
 
@@ -245,7 +260,7 @@ python -m codemap_workspace --source-root .. --runs-dir runs --port 8765
 
 Visit **http://127.0.0.1:8765** and select the intelligence run. Explore the operations, data paths, state effects, architecture comparison and repository intelligence tools. Stop the server with Ctrl+C. Keep it on your local machine; it is not a public multi-user service.
 
-### 7. Analyze other languages
+### 8. Analyze other languages
 
 For JavaScript, TypeScript, Java, Go or mixed-language repositories, install the language parsers from Step 2, then run:
 
@@ -260,7 +275,7 @@ python setup.py https://github.com/expressjs/express \
 
 Unified mode generates static source, dependency and call graphs. The deep Python workflow, interprocedural lineage and intelligence tools are not yet available at the same level for other languages.
 
-### 8. Common command options
+### 9. Common command options
 
 | Option | Purpose |
 | --- | --- |
@@ -274,7 +289,7 @@ Unified mode generates static source, dependency and call graphs. The deep Pytho
 | `--skip-structural-render` | Keep Mermaid sources without optional PNG rendering |
 | `--output-dir runs/my-run` | Store artifacts in a fresh run directory |
 
-### 9. Troubleshooting and testing
+### 10. Troubleshooting and testing
 
 | Issue | What to check |
 | --- | --- |
@@ -439,6 +454,12 @@ runs/healthchecks/
 
 File names and contents vary by route and flags. Unified mode saves `unified_graph.json`, `architecture_intelligence.json` and paginated view plans instead of the Python-specific models.
 
+## Save and reopen completed analyses
+
+Keep complete runs and their generated HTML outside the Git checkout on a persistent disk. The saved report, evidence, summaries and diagrams are project data; keep them together. Opening saved HTML does not require an LLM. Replaying a Python analysis offline rebuilds views from existing evidence, while online replay makes only the optional guide requests.
+
+See [persistent run storage and deployment boundaries](docs/run-storage.md) for creating runs directly on a persistent volume, recovering existing local outputs, reusing compatible function summaries, and future website deployment. The current local workspace is not a production multi-user service.
+
 ## Repository testing
 
 The **earlier offline integration benchmark** (before selective summarization) covered five public repositories, all five supported languages and both analysis routes: **7 completed runs, 0 quality-gate errors, 43 verified PNGs and 244 passing regression tests**. “Parsed” excludes explicitly empty source files; warnings are retained.
@@ -470,7 +491,9 @@ Replaying the new selector on the saved Healthchecks evidence chose **100/782** 
 - [x] Unified static analysis for Python, JavaScript, TypeScript, Java and Go
 - [x] Source-linked architecture views, deployment declarations and quality reporting
 - [ ] Deeper cross-language call resolution and operation-level lineage
-- [ ] Interactive local web explorer
+- [x] Interactive local web explorer and Python reading guide
+- [x] Groq fallback credentials and saved Python diagram replay
+- [ ] Hosted multi-user analysis jobs, persistent artifact catalog and authenticated result access
 - [x] Configurable and auditable selective function summaries
 - [ ] Calibrated live cost and latency estimation; measured semantic quality
 - [ ] Marketplace skill packaging

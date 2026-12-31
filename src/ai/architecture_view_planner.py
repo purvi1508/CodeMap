@@ -235,7 +235,35 @@ def context_view(name,evidence,profile,component,workflow,dataflow,deployment):
                               source_refs=loc,details={"entry_declarations":declarations,"runtime_verified":False}))
             entries.append(ident)
             edges.append(edge(ident,central,"declared_entry","Interface candidate",source_refs=loc))
-    for launch in deployment.get("launch_contexts",[]):
+    launches = deployment.get("launch_contexts", [])
+    grouped = defaultdict(list)
+    for launch in launches:
+        decls = launch.get("declarations", [])
+        if len(launches) <= 6 or any(d.get("kind") == "package_script" for d in decls):
+            continue
+        paths = refs([d.get("source_ref") for d in decls])
+        parts = PurePosixPath(paths[0]["file"]).parts[:-1] if paths else ()
+        categories = {"examples": "Examples", "demos": "Demos", "benchmarks": "Benchmarks",
+                      "experiments": "Experiments", "scripts": "Scripts", "tests": "Tests"}
+        label = next((categories[k.lower()] for k in parts if k.lower() in categories), "Source entry points")
+        grouped[label].append(launch)
+    combined = set()
+    for label, rows in sorted(grouped.items()):
+        if len(rows) < 2:
+            continue
+        launch_ids = [row["id"] for row in rows]
+        combined.update(launch_ids)
+        loc = refs([d.get("source_ref") for row in rows for d in row.get("declarations", [])])
+        ident = sid("E", "group:" + label)
+        nodes.append(node(ident, label, "entry", subtitle=f"{len(rows)} entry points",
+                          icon="terminal", source_refs=loc, source_ids=launch_ids,
+                          status="source_entry_declaration", details={"launch_contexts": rows}))
+        entries.append(ident)
+        edges.append(edge(ident, central, "declared_entry", "Entry candidates",
+                          source_refs=loc, source_ids=launch_ids))
+    for launch in launches:
+        if launch["id"] in combined:
+            continue
         ident=sid("E",launch["id"])
         declarations=launch.get("declarations",[])
         script=next((d.get("name") for d in declarations if d.get("kind")=="package_script" and d.get("name")),None)
@@ -488,7 +516,12 @@ def dataflow_view(dataflow):
             icon="terminal" if kind=="input" else "processing"
             status=dataflow["method"]
             # Short labels only; raw variable lists stay in the explanation.
-            subtitle=f"{len(members)} source variables"
+            names = [i["name"] for i in member_items if i["name"] != "self"]
+            subtitle = ", ".join(names[:4])
+            if len(names) > 4:
+                subtitle += f" +{len(names)-4}"
+            if not subtitle or subtitle.casefold() == title.casefold():
+                subtitle = f"{len(members)} source variable" + ("s" if len(members) != 1 else "")
         ident=identity[gid]
         boundaries[kind].append(ident)
         nodes.append(node(ident,title,kind,subtitle=subtitle,description=n.get("description",""),
@@ -668,7 +701,35 @@ def build_architecture_view_plan(evidence,profile,component,workflow,dataflow,de
         views.append(ctx)
     else:
         omitted.append({"view":"System context","reason":"No indexed entry points, focal I/O or recognized integration calls; a single-box context adds no information."})
-    views.extend(application_views(evidence,profile,component))
+    from .focus_maps import module_map, operation_map, reentry_map
+    modules = module_map(evidence, workflow.get("focal_function_id"))
+    paths = operation_map(evidence, workflow)
+    architecture = application_views(evidence,profile,component)
+    primary = architecture[0]
+    # Keep the complete repository map, but avoid opening with a nearly
+    # disconnected inventory or a two-role roll-up for a large project.
+    sparse = len(primary["edges"]) * 2 < len(primary["nodes"])
+    collapsed = len(architecture) > 1 and len(primary["nodes"]) <= 3
+    from .package_roles import package_view
+    package = package_view(evidence, workflow.get("focal_function_id"))
+    if package:
+        primary["id"] = "repository_overview"
+        primary["title"] = "Repository component overview"
+        package["id"] = "application_architecture"
+        views.append(package)
+    if modules:
+        if not package and len(component.get("components", [])) >= 8 and (sparse or collapsed):
+            primary["id"] = "repository_overview"
+            primary["title"] = "Repository component overview"
+            modules["id"] = "application_architecture"
+            modules["title"] = "Application architecture · selected module"
+        views.append(modules)
+    if paths:
+        views.append(paths)
+    reentry = reentry_map(evidence, workflow)
+    if reentry:
+        views.append(reentry)
+    views.extend(architecture)
     views.append(dataflow_view(dataflow))
     views.append(workflow_view(workflow))
     dv=deployment_view(deployment)

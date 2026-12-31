@@ -134,8 +134,34 @@ def module_groups(evidence, profile):
             parts = mid.split(".")
             prefix = ".".join(parts[:2]) if len(parts) > 2 else mid
             grouped[("package", prefix)].append(mid)
-    result = []
+    from .package_roles import auxiliary, family
+    # Split only where a package hides observed internal dependencies.
+    # Keep the prompt bounded on repositories with hundreds of modules.
+    from collections import Counter
+    links = Counter()
+    def observe(a, b):
+        if a in modules and b in modules and a != b and a.split(".")[:2] == b.split(".")[:2]:
+            links.update([a, b])
+    for imp in evidence.get("imports", []):
+        if imp.get("kind") == "internal_static_candidate":
+            observe(imp.get("module"), imp.get("target_module"))
+    for site in evidence.get("call_sites", []):
+        if site.get("status") == "resolved_static_candidate":
+            observe(functions.get(site.get("caller_id"), {}).get("module"),
+                    functions.get(site.get("callee_id"), {}).get("module"))
+    expanded = []
     for (kind, name), mids in sorted(grouped.items()):
+        if kind == "package" and len(mids) >= 6 and sum(m in links for m in mids) >= 3 and any(
+                modules[m].get("function_ids") for m in mids) and not any(
+                auxiliary(modules[m]["file"]) for m in mids):
+            ranked = sorted(mids, key=lambda m: (-links[m], m))
+            expanded.extend(("source", m, [m]) for m in ranked[:16])
+            if ranked[16:]:
+                expanded.append((kind, name, ranked[16:]))
+        else:
+            expanded.append((kind, name, mids))
+    result = []
+    for kind, name, mids in expanded:
         ids = {fid for mid in mids for fid in modules[mid].get("function_ids", [])}
         if kind == "packaging":
             role, title = "packaging", "Packaging configuration"
@@ -153,6 +179,12 @@ def module_groups(evidence, profile):
             if convention:
                 role=candidate_roles[last]
             title = name.rsplit(".", 1)[-1].replace("_", " ").replace("-", " ").title()
+            if kind == "source":
+                _, hint = family(modules[mids[0]]["file"])
+                if role == "unknown" and hint != "unknown":
+                    role, convention = hint, True
+                if modules[mids[0]]["file"].endswith("/__init__.py"):
+                    title += " package exports"
             hints = []
             ranked = sorted(ids & set(functions), key=lambda fid: (fid not in reached, fid))
             for fid in ranked:

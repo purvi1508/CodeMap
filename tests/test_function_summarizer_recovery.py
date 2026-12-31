@@ -91,6 +91,25 @@ class SummaryTests(unittest.TestCase):
     def diagnostics(self):
         return json.loads(self.path.with_name("function_summary_diagnostics.json").read_text())
 
+    def test_resume_only_submits_missing_functions(self):
+        old = self.path.parent / "previous" / "codemap"
+        old.mkdir(parents=True)
+        for folder in (old, self.path.parent):
+            (folder / "code_model.json").write_text(json.dumps({
+                "files": [{"language": "python", "path": "app.py", "sha256": "same"}]}))
+        f0, f1 = function(0), function(1)
+        previous = old / self.path.name
+        original = json.dumps({f0.function_id: GOOD, f1.function_id: "ERROR"})
+        previous.write_text(original)
+        def fake(llm, messages, **kwargs):
+            self.assertEqual(self.names(messages, kwargs), ["f1"])
+            return respond({"F1": GOOD})
+        with patch.dict(os.environ, CODEMAP_REUSE_RUN=str(old.parent)):
+            result = self.run_summary([f0, f1], fake)
+        self.assertEqual(result, {f0.function_id: GOOD, f1.function_id: GOOD})
+        self.assertEqual(previous.read_text(), original)
+        self.assertEqual(self.diagnostics()["reused_summaries"], 1)
+
     def test_output_input_and_tpm_limits(self):
         s=self.summarizer()
         batches, oversized=s.plan_batches([s._build_context(function(i)) for i in range(100)])

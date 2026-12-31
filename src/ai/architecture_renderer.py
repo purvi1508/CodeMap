@@ -54,6 +54,8 @@ GROUP_STYLES={
     "category":("#F8FAFC","#CBD5E1"),
 }
 EDGE_STYLES={
+    "lexical_definition":("#64748B","dashed","Definition"),
+    "callback_candidate":("#9333EA","dashed","Possible callback path"),
     "declared_entry":("#2563EB","solid","Entry"),
     "io_read_candidate":("#2563EB","solid","Input candidate"),
     "io_write_candidate":("#059669","solid","Output candidate"),

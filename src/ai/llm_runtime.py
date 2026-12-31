@@ -142,25 +142,28 @@ def invoke_llm(llm, messages, **kwargs):
             "Set LLM_MAX_OUTPUT_TOKENS "
             "when TPM limiting is enabled."
         )
-    limiter.reserve(input_tokens + max_output)
+    from .groq_failover import GroqPool
 
-    with _usage_lock:
-        _usage["attempted_calls"] += 1
+    def reserve():
+        limiter.reserve(input_tokens + max_output)
 
-    try:
-
-        response = llm.invoke(messages, **kwargs)
-
-    except Exception:
-
+    def send(client):
         with _usage_lock:
-            _usage["failed_calls"] += 1
+            _usage["attempted_calls"] += 1
+        try:
+            response = client.invoke(messages, **kwargs)
+        except Exception:
+            with _usage_lock:
+                _usage["failed_calls"] += 1
+            raise
+        record_success(response)
+        return response
 
-        raise
+    if isinstance(llm, GroqPool):
+        return llm.dispatch(send, reserve)
+    reserve()
+    return send(llm)
 
-    record_success(response)
-
-    return response
 
 def is_non_retryable_error(error: Exception) -> bool:
 
@@ -179,6 +182,9 @@ def retry_after_seconds(error: Exception) -> float:
     if getattr(error, "status_code", None) != 429:
         return 0.0
 
+    from .groq_failover import PoolCoolingDown
+    if isinstance(error, PoolCoolingDown):
+        return error.retry_seconds
     response = getattr(error, "response", None)
     headers = getattr(response, "headers", {})
 
