@@ -6,7 +6,9 @@ CodeMap turns a GitHub repository or a local source directory into source-ground
 
 Run it offline without an API key, or enrich Python analysis with a configured LLM provider. By default, only **100 prioritized Python functions** receive LLM summaries; static analysis still covers the full indexed codebase.
 
-[Quick start](#quick-start) · [RLM walkthrough](#real-repository-example-rlm) · [Saved analyses](#save-and-reopen-completed-analyses) · [Languages](#language-support) · [Benchmark results](#repository-testing)
+[Quick start](#quick-start) · [Full online run](#5-reproduce-the-rlm-example-with-ai-enabled) · [RLM walkthrough](#real-repository-example-rlm) · [Saved analyses](#save-and-reopen-completed-analyses) · [Benchmark results](#repository-testing)
+
+[User guide](docs/user_guide.md) · [Architecture](docs/architecture.md) · [Diagram replay](docs/diagram-replay.md) · [GitHub issues](https://github.com/purvi1508/CodeMap/issues)
 
 ## What you get
 
@@ -184,53 +186,126 @@ Groq fallback credentials are used on rate-limit responses with cooldown trackin
 
 ### 5. Reproduce the RLM example with AI enabled
 
-[Read the RLM walkthrough and callback path](docs/examples/rlm/focus/README.md). The Python workflow can use up to two additional requests for optional function captions. Set `LLM_DIAGRAM_MAX_CALLS=0` to disable those requests or use `--offline` to skip all provider calls.
+[Read the RLM walkthrough and callback path](docs/examples/rlm/focus/README.md). The pinned RLM example selects the completion method and indexes 323 Python functions.
 
-Clone the target repository separately so later stages can verify the same source. If it already exists, use that checkout instead of cloning again.
+**Check the online configuration before starting.** Run from the CodeMap root with the virtual environment activated:
 
 ```bash
-git clone https://github.com/grishahq/recursive-llm ../rlm-example
-git -C ../rlm-example checkout --detach 4073348b1cdaf115f76f70b30d49752de3c31277
-export SRC="$(cd ../rlm-example && pwd)"
+export CODEMAP_STORE="$HOME/CodeMapData/runs"
+export CODEMAP_REUSE_RUN=""
+mkdir -p "$CODEMAP_STORE"
+
+python - <<'PYCODE'
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path.cwd() / ".env")
+
+print("Provider:", os.getenv("LLM_PROVIDER"))
+print("Model:", os.getenv("LLM_MODEL"))
+print("Groq key configured:", bool(os.getenv("GROQ_API_KEY")))
+print("Fallback keys:", len([
+    k for k in os.getenv("GROQ_FALLBACK_KEYS", "").split(",")
+    if k.strip()
+]))
+print("Reuse directory:", repr(os.getenv("CODEMAP_REUSE_RUN")))
+PYCODE
+```
+
+For the example Groq configuration in Step 4, expect provider `groq`, model `openai/gpt-oss-120b`, a configured primary key and an empty reuse directory. The check does not display secret values or test provider access. Use an explicit `.env` path: python-dotenv auto-discovery can raise `AssertionError` in a standard-input Python session.
+
+Setting `CODEMAP_REUSE_RUN=""` disables old summary reuse for this shell, including when a previous path remains in `.env`. A stale directory can cause `FileNotFoundError` before any summary batches are sent.
+
+#### Full run using the RLM convenience runner
+
+If you have the updated `run_rlm_live.py` at the CodeMap root (the optional RLM helper), run:
+
+```bash
+python -u run_rlm_live.py \
+  --summaries 323 \
+  --captions 2 \
+  --no-open
+```
+
+The updated helper uses the pinned source checkout, stores the result under `CODEMAP_STORE`, and enables checkpoints. `--no-open` suppresses the older results gallery from opening automatically. Check the printed `Output:` directory. An older helper that has not been updated may still write to the repository's `runs/` directory and omit checkpoints. If the helper is not present, use the equivalent built-in command below; no helper is required.
+
+#### Equivalent built-in full online run (works without the helper)
+
+Prepare the same pinned source if it is not already downloaded:
+
+```bash
+export SRC="$(pwd)/../rlm-4073348b"
 export FOCUS='src/rlm/core.py::RLM.acomplete'
-export RUN="runs/rlm-live-$(date +%Y%m%d_%H%M%S)"
+
+if [ ! -d "$SRC" ]; then
+  git clone https://github.com/grishahq/recursive-llm.git "$SRC"
+  git -C "$SRC" checkout --detach 4073348b1cdaf115f76f70b30d49752de3c31277
+fi
 
 git -C "$SRC" rev-parse HEAD
+git -C "$SRC" status --short
+```
 
-python setup.py "$SRC" \
+Verify that the revision is `4073348b1cdaf115f76f70b30d49752de3c31277` and the source has not been modified before reproducing the pinned example. For a different local checkout, set `SRC` to its path.
+
+```bash
+export RUN="$CODEMAP_STORE/rlm-live-$(date +%Y%m%d-%H%M%S)"
+export LLM_DIAGRAM_MAX_CALLS=2
+
+python -u setup.py "$SRC" \
   --engine langgraph \
   --architecture-mode python \
   --name RLM \
   --focus "$FOCUS" \
-  --summary-limit 100 \
+  --summary-limit 323 \
+  --checkpoint \
   --skip-structural-render \
   --output-dir "$RUN"
 ```
 
-The default selection cap is 100 important functions for LLM summaries; static analysis still indexes the supported source. Changing `--batch-size` only changes the upper bound per request. The planner also respects token budgets, and parallel workers share a rate limiter. Runtime depends on the repository, model and provider limits.
-
-The checkout above pins the source used by the guided example. For another revision, verify the focus and expect different results. AI output can vary between runs. For exhaustive function summaries, use `--summary-limit 0` instead of 100; some functions may still exceed the token budget.
+This requests online summaries for the 323 selected Python functions. The built-in default remains 100; use `--summary-limit 0` to select all functions in any repository. An oversized function or provider failure may leave a partial result. Keep the saved run and inspect its diagnostics before deciding whether to retry. Rate-limiter waits are expected; increasing workers does not increase an account's quota. The source revision, model and configured token budget affect results and runtime.
 
 ### 6. Generate the repository guide and explore functions
 
-After Step 5, reuse the saved run to create the interactive reading guide:
+If you used the convenience runner, set `RUN` to the exact directory printed by the runner. To pick the most recent RLM run in the persistent store (only if it is the intended run):
 
 ```bash
-export GUIDE="runs/rlm-guide-$(date +%Y%m%d_%H%M%S)"
+export RUN="$(ls -td "$CODEMAP_STORE"/rlm-live-* | head -1)"
+```
+
+If you used the built-in command, `RUN` is already set. Verify the directory contains the baseline evidence and pipeline report.
+
+```bash
+echo "$RUN"
+ls "$RUN/codemap/"
+export GUIDE="$RUN/guide"
+
 python -m src.replay_diagrams --run-dir "$RUN" --output-dir "$GUIDE" --online
 open "$GUIDE/CodeMap_Replay.html"  # macOS; use xdg-open on Linux
 ```
 
-Remove `--online` to rebuild views without any provider calls. Online guide generation uses a bounded set of evidence-based explanation requests rather than repeating all function summaries. Inspect `explanation_report.json` for accepted sections, problems and reported usage. When opening an already generated guide, no new provider requests are needed.
+The guide directory must be new. If recreating a guide, use a different output directory. Remove `--online` to rebuild views without any provider calls. Online guide generation uses a bounded set of evidence-based explanation requests rather than repeating all function summaries. Opening an already generated guide requires no new provider requests.
 
 In the guide, select **Start here**, follow the worked example, click **Inspect** to explore the corresponding function, then use Back to return to the previous step. Static paths are candidates rather than runtime traces. See the [replay guide](docs/diagram-replay.md).
 
-### 7. Optional: build deep intelligence and open the interactive workspace
-
-Use the same source checkout. If you skipped live analysis, first clone RLM and set `SRC` and `FOCUS` using the preparation commands in Step 5 (without running setup.py), then omit `--run-dir "$RUN"` to let the intelligence pipeline create its own offline baseline.
+#### Inspect results for documentation
 
 ```bash
-export INTEL="runs/rlm-intelligence-$(date +%Y%m%d_%H%M%S)"
+cat "$RUN/codemap/pipeline_report.json"
+cat "$RUN/codemap/function_summary_diagnostics.json"
+cat "$RUN/codemap/usage_report.json"
+cat "$GUIDE/explanation_report.json"
+```
+
+Record the source and CodeMap revisions, provider/model, coverage, request counts, reported tokens, elapsed time and quality-gate status. Keep baseline and guide request accounting separate. A partial run is not an end-to-end success, even if its static validation passes.
+
+### 7. Optional: build deep intelligence and open the interactive workspace
+
+Use the same source checkout and set `SRC` and `FOCUS` as shown in Step 5, even if the convenience runner created the baseline. If you skipped live analysis, prepare the source without running setup.py, then omit `--run-dir "$RUN"` to let the intelligence pipeline create its own offline baseline.
+
+```bash
+export INTEL="$CODEMAP_STORE/rlm-intelligence-$(date +%Y%m%d_%H%M%S)"
 
 python -m src.intelligence_pipeline run \
   --source "$SRC" \
@@ -240,12 +315,12 @@ python -m src.intelligence_pipeline run \
   --focus "$FOCUS" \
   --operation-limit 6 \
   --live --max-requests 9 \
-  --semantic-cache-dir runs/semantic-cache
+  --semantic-cache-dir "$CODEMAP_STORE/semantic-cache"
 
 python -m src.intelligence_pipeline verify --output-dir "$INTEL"
 ```
 
-For entirely offline deep analysis, remove `--live --max-requests 9 --semantic-cache-dir runs/semantic-cache`. If reusing a baseline, its source and test-inclusion settings must match the intelligence run. An offline baseline does not need a key; `--live` enriches the semantic stage, not the initial baseline.
+For entirely offline deep analysis, remove `--live`, `--max-requests 9` and `--semantic-cache-dir "$CODEMAP_STORE/semantic-cache"`. If reusing a baseline, its source and test-inclusion settings must match the intelligence run. An offline baseline does not need a key; `--live` enriches the semantic stage, not the initial baseline.
 
 Open the saved HTML reports in a browser:
 
@@ -255,7 +330,7 @@ Open the saved HTML reports in a browser:
 Or launch the local workspace:
 
 ```bash
-python -m codemap_workspace --source-root .. --runs-dir runs --port 8765
+python -m codemap_workspace --source-root .. --runs-dir "$CODEMAP_STORE" --port 8765
 ```
 
 Visit **http://127.0.0.1:8765** and select the intelligence run. Explore the operations, data paths, state effects, architecture comparison and repository intelligence tools. Stop the server with Ctrl+C. Keep it on your local machine; it is not a public multi-user service.
@@ -297,6 +372,8 @@ Unified mode generates static source, dependency and call graphs. The deep Pytho
 | `dot` not found | Install Graphviz and check `dot -V` |
 | `mmdc` not found | Install Mermaid CLI or use `--skip-structural-render` |
 | API authentication or model error | Verify provider, model access and the corresponding API key |
+| `AssertionError` in `load_dotenv()` from stdin | Pass the explicit `.env` path, as in Step 5 |
+| `FileNotFoundError` before summary batches start | Check that `CODEMAP_REUSE_RUN` points to existing compatible evidence, or set it to an empty string for a fresh run |
 | Rate-limit waits | Check your account limits; more workers do not increase token quota |
 | Git clone or DNS failure | Check internet access or use an existing local checkout |
 | Output directory not empty | Choose a new run directory |

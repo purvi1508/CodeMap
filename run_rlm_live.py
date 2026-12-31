@@ -118,13 +118,13 @@ def run_live():
             revision += " (modified)"
     if not args.source and revision != REV:
         sys.exit("Cached source differs from the pinned revision. Pass --source explicitly to use it.")
-    run = root / "runs" / datetime.now().strftime("rlm-live-%Y%m%d-%H%M%S-%f")
-    run.parent.mkdir(exist_ok=True)
+    run = Path(os.getenv("CODEMAP_STORE", str(root / "runs"))).expanduser().resolve() / datetime.now().strftime("rlm-live-%Y%m%d-%H%M%S-%f")
+    run.parent.mkdir(parents=True, exist_ok=True)
     model = provider + " / " + os.getenv("LLM_MODEL","provider default")
     print("Source:",src,revision,"\nProvider:",model,"\nOutput:",run,flush=True)
     cmd = [sys.executable,"-u","setup.py",str(src),"--engine","langgraph","--architecture-mode","python",
            "--name","RLM","--focus",FOCUS,"--summary-limit",str(args.summaries),
-           "--skip-structural-render","--output-dir",str(run)]
+           "--checkpoint","--skip-structural-render","--output-dir",str(run)]
     code = subprocess.run(cmd).returncode
     if not (run / "codemap/pipeline_report.json").exists():
         sys.exit(code or 1)
